@@ -1,0 +1,93 @@
+# Modelos Analíticos · Grupo 5
+
+**Afectación digital de las entidades públicas tras el sismo del 10 de agosto de 2026**
+
+Proyecto del curso *Modelos Analíticos*, Especialización en Analítica Estratégica de Datos (UPTC).
+
+---
+
+## ¿De qué se trata?
+
+El 10 de agosto de 2026 un sismo de magnitud 7,4, con epicentro en San José del Palmar (Chocó), afectó a Risaralda, Valle del Cauca, Caldas, Chocó y Quindío. El MinTIC encuestó a las entidades públicas de esos departamentos para saber cómo quedaron sus capacidades digitales: energía, internet, sistemas, infraestructura y personal.
+
+El proyecto usa esa encuesta, junto con la pobreza de cada municipio (IPM del DANE), para construir tres modelos:
+
+| Modelo | Pregunta que responde |
+|---|---|
+| **Clasificación** | ¿En cuál de los 5 niveles de afectación quedó cada entidad? (Sin afectación, Bajo, Moderado, Alto, Crítico) |
+| **Regresión** | ¿Qué tan vulnerable digitalmente es una entidad según la pobreza de su municipio, su departamento y su tipo? |
+| **Agrupamiento** | ¿Qué tipos de daño hubo? (conexión, energía, sistemas, infraestructura), para saber qué ayuda mandar a cada grupo |
+
+---
+
+## ¿Cómo está organizado el repositorio?
+
+La estructura sigue la plantilla **Cookiecutter Data Science** (DrivenData), un estándar para proyectos de analítica: los datos originales nunca se modifican, y cada paso guarda su resultado en una carpeta distinta.
+
+```
+Modelos_Analiticos_Grupo5/
+│
+├── data/                      Datos, ordenados por etapa
+│   ├── raw/                   Encuesta original del MinTIC, tal como se descargó. NUNCA se modifica
+│   ├── external/              Fuentes de terceros: IPM municipal del DANE (Censo 2018)
+│   ├── interim/               Datos intermedios: encuesta ampliada con las 600 entidades sintéticas
+│   ├── processed/             Base final, limpia y lista para los modelos (pendiente)
+│   └── control/               Lista de las entidades sintéticas. NO se usa en el proceso; solo para la revisión final
+│
+├── notebooks/                 Un notebook por paso, numerados en orden
+├── models/                    Modelos entrenados (pendiente)
+├── reports/figures/           Gráficas para el documento y la sustentación (pendiente)
+├── references/                Diccionario de columnas y material de apoyo
+├── docs/BITACORA.md           Qué se decidió en cada paso y por qué
+└── requirements.txt           Librerías de Python necesarias
+```
+
+---
+
+## El proceso, paso a paso
+
+| Paso | Qué se hace | Notebook | Estado |
+|---|---|---|---|
+| 1 | Cargar la encuesta del MinTIC y el IPM del DANE | — | ✅ |
+| 2 | Agregar 600 entidades sintéticas a la encuesta sin limpiar | `MA_00_Generacion_Datos_Sinteticos` | ✅ |
+| 3 | Reconocimiento: revisar la base sin cambiar nada y listar los problemas | `MA_01_Reconocimiento` | ✅ |
+| 4 | Limpieza básica | `MA_02_Limpieza` | ⏳ siguiente |
+| 5 | Cruzar la encuesta con el IPM | | |
+| 6 | Crear las variables nuevas | | |
+| 7 | Análisis exploratorio a fondo | | |
+| 8 | Dividir en entrenamiento y prueba (70/30 u 80/20) + validación cruzada repetida | | |
+| 9 | Imputar los vacíos (después de dividir) | | |
+| 10 | Modelos: clasificación, regresión y agrupamiento | | |
+
+El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)**.
+
+---
+
+## Los datos
+
+| Archivo | Carpeta | Qué es |
+|---|---|---|
+| `Resultados_encuesta_entidades_Terremoto_20261022.csv` | `data/raw/` | Encuesta del MinTIC: 409 entidades × 61 preguntas. [datos.gov.co](https://www.datos.gov.co/Ciencia-Tecnolog-a-e-Innovaci-n/Resultados-encuesta-entidades-Terremoto/v3tn-7h59/about_data), licencia CC BY-SA 4.0 |
+| `anexo-censal-pobreza-municipal-2018.xlsx` | `data/external/` | IPM municipal del DANE, Censo 2018 (hoja `4_IPM Mpio dominios`) |
+| `Resultados_encuesta_entidades_Terremoto_ampliada.csv` (+ `.xlsx`) | `data/interim/` | Encuesta con 1.009 entidades: 409 reales + 600 sintéticas. El `.xlsx` es para explorarla en Excel |
+| `lista_oculta_sinteticos.csv` | `data/control/` | Los 600 ID sintéticos (417 a 1016) |
+| `diccionario_columnas_encuesta.csv` | `references/` | Las 61 columnas con su código (P0 a P60), nombre corto, tipo de pregunta y pregunta original |
+
+**Sobre las entidades sintéticas.** Son entidades ficticias, creadas solo para el ejercicio académico, y se tratan como reales en todo el proceso. Se generaron con la técnica CART secuencial (*synthpop*). El control de calidad está en el notebook `MA_00`: las sintéticas reproducen los patrones reales sin inflar los resultados.
+
+---
+
+## Cómo ejecutar
+
+1. Instalar las librerías: `pip install -r requirements.txt`
+2. Abrir los notebooks de la carpeta `notebooks/` **en orden**. Cada notebook encuentra solo la carpeta `data/`.
+3. `MA_00` vuelve a generar la encuesta ampliada (tarda unos minutos por el control de calidad). Si no se quiere regenerar, se puede abrir directamente `MA_01`.
+
+---
+
+## Referencias
+
+- MinTIC (2026). *Resultados encuesta entidades Terremoto* [conjunto de datos]. datos.gov.co.
+- DANE (2020). *Medida de pobreza multidimensional municipal de fuente censal 2018*.
+- Nowok, B., Raab, G. M. y Dibben, C. (2016). synthpop: Bespoke creation of synthetic data in R. *Journal of Statistical Software, 74*(11). https://doi.org/10.18637/jss.v074.i11
+- DrivenData. *Cookiecutter Data Science*. https://cookiecutter-data-science.drivendata.org/

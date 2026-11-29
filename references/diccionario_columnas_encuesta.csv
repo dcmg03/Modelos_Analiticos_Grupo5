@@ -1,0 +1,62 @@
+﻿codigo,nombre_corto,tipo_pregunta,pregunta_original
+P0,id,Datos del formulario,ID
+P1,hora_inicio,Datos del formulario,Hora de inicio
+P2,hora_fin,Datos del formulario,Hora de finalización
+P3,correo,Datos del formulario,Correo electrónico
+P4,nombre,Datos del formulario,Nombre
+P5,autoriza_datos,Datos del formulario,"Autorizo a MinTIC para dar tratamiento a los datos registrados en este formulario, conforme a la Ley 1581 de 2012 y la política de tratamiento de datos personales del Ministerio TIC, con la finali..."
+P6,departamento,Quién y dónde,Seleccione el departamento.
+P7,municipio,Quién y dónde,Seleccione el municipio del departamento.
+P8,tipo_entidad,Quién y dónde,Seleccione Tipo de entidad
+P9,razon_social,Quién y dónde,RAZON SOCIAL (Nombre) de la entidad
+P10,nivel_afectacion,Una sola opción,¿Cuál es el nivel general de afectación de las capacidades digitales como consecuencia del evento?
+P11,riesgo_continuidad,Una sola opción,"¿Existe alguna situación TIC que pueda poner en riesgo la continuidad de servicios esenciales, la atención de la emergencia o la comunicación con la ciudadanía?"
+P12,riesgo_descripcion,Texto libre,"En caso afirmativo, describa brevemente la situación."
+P13,sistemas_afectados (varias),Varias opciones,"¿Qué sistemas de información, servicios digitales o infraestructura tecnológica están afectados? Seleccione todas las opciones que correspondan."
+P14,estado_sistemas,Una sola opción,¿Cuál es el estado general de los sistemas o servicios afectados?
+P15,sistemas_criticos_texto,Texto libre,Indique cuáles son los más críticos y qué servicio o proceso afectan.
+P16,energia_estable,Una sola opción,¿La entidad cuenta actualmente con suministro estable de energía eléctrica?
+P17,energia_alternativa (varias),Varias opciones,¿Con qué alternativa de energía cuenta? Seleccione todas las opciones que correspondan.
+P18,estado_conectividad,Una sola opción,¿Cuál es el estado actual de la conectividad a Internet?
+P19,tipo_conexion (varias),Varias opciones,¿Qué tipo de conexión utiliza? Seleccione todas las opciones que correspondan
+P20,operadores_texto,Texto libre,Indique el operador o los operadores de conectividad que proveen servicios a la entidad
+P21,zonas_incomunicadas,Una sola opción,"¿Existen sedes, municipios o zonas críticas incomunicadas o con conectividad limitada?"
+P22,zonas_texto,Texto libre,"En caso afirmativo, indique cuáles."
+P23,est_sistemas_info,Una sola opción,Estado actual de Sistemas de información institucionales
+P24,est_correo,Una sola opción,Estado actual de Correo electrónico institucional.
+P25,est_pagina_web,Una sola opción,Estado actual de Página web o sede electrónica.
+P26,est_nube,Una sola opción,Estado actual de Servicios en la nube.
+P27,est_servidores,Una sola opción,Estado actual de Centro de datos o servidores.
+P28,est_pqrsdf,Una sola opción,Estado actual de Sistemas de atención al ciudadano PQRSDF
+P29,est_financieros,Una sola opción,"Estado actual de Sistemas financieros, administrativos o de contratación."
+P30,servicios_fuera_texto,Texto libre,"Para los servicios anteriormente identificados y afectados, indique cuáles continúan fuera de operación, desde cuándo y qué proceso o atención a la ciudadanía se encuentra impactado."
+P31,sede_contingencia,Una sola opción,"Si la sede electrónica o los servidores web están afectados, ¿requiere activar una Sede Electrónica de Contingencia alojada temporalmente en gov.co?"
+P32,infra_afectada (varias),Varias opciones,¿Qué infraestructura TIC resultó afectada? Seleccione todas las opciones que correspondan.
+P33,estado_infra,Una sola opción,¿Cuál es el estado general de la infraestructura afectada?
+P34,danos_estructurales,Una sola opción,"¿Los espacios físicos con infraestructura TIC tienen daños estructurales, restricciones de acceso o condiciones que impidan su utilización segura?"
+P35,danos_texto,Texto libre,"En caso afirmativo, describa brevemente la condición."
+P36,poliza_seguro,Una sola opción,¿La infraestructura TIC afectada cuenta con póliza de seguro vigente?
+P37,perdida_informacion,Una sola opción,"¿Se identificó pérdida, corrupción o indisponibilidad de información institucional como consecuencia de la emergencia?"
+P38,info_perdida_texto,Texto libre,"Si respondió Sí, indique qué información está afectada."
+P39,copias_seguridad,Una sola opción,¿Las copias de seguridad están disponibles y pueden usarse para recuperación?
+P40,mecanismos_contingencia,Una sola opción,¿La entidad cuenta con mecanismos de contingencia o recuperación de su infraestructura digital ante desastres y pudieron activarse?
+P41,incidentes_ciber,Una sola opción,"¿Se han identificado y reportado incidentes de seguridad digital asociados a la emergencia? Por ejemplo: intentos de suplantación/phishing asociados a la emergencia, accesos no autorizados o campa..."
+P42,incidentes_texto,Texto libre,"En caso afirmativo, describa los incidentes sin incluir información sensible ni confidencial"
+P43,control_cuentas,Una sola opción,¿Se mantiene el control y la trazabilidad sobre las cuentas de administración e infraestructura utilizadas en la contingencia?
+P44,proveedores_sla,Una sola opción,¿Los proveedores tecnológicos estratégicos cumplen sus Acuerdos de Nivel de Servicio (SLA) y protocolos de seguridad?
+P45,requiere_colcert,Una sola opción,¿La entidad requiere servicios de respuesta inmediata del Grupo de Respuesta a Emergencias Cibernéticas de Colombia (ColCERT)?
+P46,colcert_texto,Texto libre,"En caso afirmativo, describa la necesidad (asistencia en triage técnico, análisis de vulnerabilidades post-reinicio, monitoreo perimetral o contención)"
+P47,personal_afectado,Una sola opción,¿La emergencia afectó la disponibilidad del personal responsable de TIC?
+P48,personal_suficiente,Una sola opción,¿La entidad cuenta con personal técnico suficiente para operar y recuperar sus servicios e infraestructura digital?
+P49,apoyo_tecnico (varias),Varias opciones,¿En qué áreas requiere apoyo técnico especializado? Seleccione todas las opciones que correspondan.
+P50,servicio_esencial_afectado,Una sola opción,¿Las afectaciones impiden o dificultan la prestación de algún servicio o trámite digital esencial para la ciudadanía?
+P51,tramite_1_texto,Texto libre,Primer servicio o trámite digital que debería recuperarse prioritariamente.
+P52,tramite_2_texto,Texto libre,Segundo servicio o trámite digital que debería recuperarse prioritariamente.
+P53,tramite_3_texto,Texto libre,Tercer servicio o trámite digital que debería recuperarse prioritariamente.
+P54,otros_tramites_texto,Texto libre,Indique otros servicio(s) o trámite(s) afectado(s)
+P55,digitalizar_tramite,Una sola opción,¿La entidad necesita digitalizar a corto plazo algún trámite para atender la emergencia o la recuperación?
+P56,tramite_digitalizar_texto,Texto libre,"En caso afirmativo, indique cuál trámite. (Por ejemplo: Registro de Predios Afectados, Solicitud de Certificado de Damnificado, Licencias Urbanísticas Temporales)"
+P57,intercambio_info,Una sola opción,¿La emergencia afectó algún intercambio electrónico de información con otras entidades públicas necesario para prestar servicios o atender a la población?
+P58,intercambio_entidad_texto,Texto libre,Entidad o entidades con la que se requiere el intercambio.
+P59,intercambio_info_texto,Texto libre,Información que se necesita intercambiar.
+P60,intercambio_servicio_texto,Texto libre,Servicio o proceso afectado.
