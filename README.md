@@ -1,8 +1,32 @@
-# Modelos Analíticos · Grupo 5
+<div align="center">
 
-**Afectación digital de las entidades públicas tras el sismo del 10 de agosto de 2026**
+# Afectación digital de las entidades públicas tras el sismo del 10 de agosto de 2026
 
-Proyecto del curso *Modelos Analíticos*, Especialización en Analítica Estratégica de Datos (UPTC).
+### Proyecto de Modelos Analíticos · Grupo 5
+
+<br>
+
+**Universidad Pedagógica y Tecnológica de Colombia (UPTC)**<br>
+Especialización en Analítica Estratégica de Datos<br>
+Curso: Modelos Analíticos
+
+<br>
+
+**Integrantes**<br>
+Deisy Carolina Monroy Gutiérrez<br>
+Karen Julieth Hernández Chaparro<br>
+Edwart Stevens González Ríos
+
+<br>
+
+**Docente**<br>
+Johan David Díaz Mendivelso
+
+<br>
+
+Semestre II · 2026
+
+</div>
 
 ---
 
