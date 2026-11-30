@@ -39,7 +39,7 @@ El proyecto usa esa encuesta, junto con la pobreza de cada municipio (IPM del DA
 | Modelo | Pregunta que responde |
 |---|---|
 | **Clasificación** | ¿En cuál de los 5 niveles de afectación quedó cada entidad? (Sin afectación, Bajo, Moderado, Alto, Crítico) |
-| **Regresión** | ¿Qué tan vulnerable digitalmente es una entidad según la pobreza de su municipio, su departamento y su tipo? |
+| **Regresión** | Dos objetivos: el **índice de vulnerabilidad** (qué tan frágil era la entidad) y los **servicios caídos** (cuánto se dañó). Cada uno con y sin variables transformadas |
 | **Agrupamiento** | ¿Qué tipos de daño hubo? (conexión, energía, sistemas, infraestructura), para saber qué ayuda mandar a cada grupo |
 
 ---

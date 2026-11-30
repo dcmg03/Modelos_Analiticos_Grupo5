@@ -26,6 +26,27 @@ Se agrupan las entidades según **qué se les dañó**, no según cuánto.
   - Zonas incomunicadas, porque habla del territorio y no de la entidad.
 - El modelo solo asigna un número de grupo. Los nombres de los grupos los pone el equipo.
 
+### Regresión con dos variables objetivo
+1. **Índice de vulnerabilidad (0 a 5):** qué tan **frágil** era la entidad antes del sismo.
+2. **Servicios caídos (0 a 7):** **cuánto se dañó** la entidad. Es la opción A entre las candidatas; se descartaron el daño total y el índice de desconocimiento.
+
+**Regla contra la fuga de información:** las preguntas con las que se calcula cada objetivo **no pueden** entrar como variables de su modelo.
+- En el índice de vulnerabilidad quedan fuera energía, fibra, póliza, contingencia y personal suficiente.
+- En los servicios caídos quedan fuera las 7 preguntas de "estado actual de…".
+
+### Variables transformadas (lo pide el docente)
+Se mostrará **la misma regresión con y sin transformaciones** y se comparará el R² con validación cruzada repetida:
+- Logaritmo en los conteos, que tienen valores muy altos en pocas entidades.
+- IPM por rangos (bajo / medio / alto).
+- Categorías ordenadas convertidas a escala (por ejemplo, conectividad de 0 a 3), sin incluir las que forman cada objetivo.
+- Interacciones (por ejemplo, IPM × tipo de entidad).
+- También se probarán modelos no lineales (árbol, random forest, Poisson).
+
+### Hipótesis nuevas
+- **H4:** los servicios caídos se explican más por la conectividad y la energía que por la pobreza del municipio.
+- **H5:** transformar las variables mejora el modelo de regresión frente a no transformarlas.
+- **H6:** las entidades sin personal TIC son las que más respondieron "No se ha podido determinar". Sirve para ver si quienes respondieron conocían realmente su situación.
+
 ### Variables nuevas que se crearán (paso 6)
 Son 6:
 - `n_servicios_caidos`, `n_sistemas_afectados` y `n_infra_afectada`.
@@ -96,7 +117,16 @@ Se revisó la encuesta ampliada (1.009 × 61) sin cambiar nada. Problemas encont
 | 10 | Nombres de columnas | Son las preguntas completas |
 | 11 | Objetivo desbalanceado | Crítico 38,6 % frente a 12,8 % de Alto y de Sin afectación |
 
-**Pendiente para la limpieza (paso 4).** El equipo debe decidir:
-- Qué respuesta se conserva de cada entidad repetida.
+---
+
+## Paso 4 · Limpieza (en preparación)
+
+**Plantilla:** se usa la estructura del notebook trabajado en clase (secciones 0 a 5). Se adapta a la encuesta y se le agregan los pasos que le faltan.
+
+**Entidades repetidas (7 parejas).** Primero se **normaliza todo** el texto: nombres sin tildes ni mayúsculas, espacios y respuestas unificadas. Después se buscan los duplicados por nombre + municipio.
+- Las respuestas de cada pareja no son iguales: cambian entre 4 y 24 preguntas. Por ejemplo, Atrato pasó de Moderado a Alto seis días después.
+- Por eso hay que escoger una. **Propuesta:** conservar la respuesta más reciente (por confirmar).
+
+**Pendiente:**
 - Qué hacer con el bloque de Risaralda.
-- Cómo tratar los vacíos disfrazados.
+- Cómo tratar los vacíos disfrazados ("No se ha podido determinar"). Recomendación: dejarlos como categoría propia, sin borrar filas.
