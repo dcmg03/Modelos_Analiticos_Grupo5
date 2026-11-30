@@ -119,14 +119,26 @@ Se revisó la encuesta ampliada (1.009 × 61) sin cambiar nada. Problemas encont
 
 ---
 
-## Paso 4 · Limpieza (en preparación)
+## Paso 4 · Limpieza (`MA_02`)
 
-**Plantilla:** se usa la estructura del notebook trabajado en clase (secciones 0 a 5). Se adapta a la encuesta y se le agregan los pasos que le faltan.
+Sigue la sección 2 del notebook trabajado en clase ("limpieza antes de separar el dataset"), adaptada a la encuesta. Solo se hace lo que **no aprende de los datos**. La imputación va después de dividir.
 
-**Entidades repetidas (7 parejas).** Primero se **normaliza todo** el texto: nombres sin tildes ni mayúsculas, espacios y respuestas unificadas. Después se buscan los duplicados por nombre + municipio.
-- Las respuestas de cada pareja no son iguales: cambian entre 4 y 24 preguntas. Por ejemplo, Atrato pasó de Moderado a Alto seis días después.
-- Por eso hay que escoger una. **Propuesta:** conservar la respuesta más reciente (por confirmar).
+| Qué se hizo | Por qué | Resultado |
+|---|---|---|
+| Renombrar las columnas con nombres cortos | Las preguntas completas son ilegibles en el código | 61 nombres cortos (`references/`) |
+| Normalizar textos: espacios, "Si." → "Sí.", "No sabe." → "No se ha podido determinar.", nivel de afectación acortado, opciones de varias respuestas ordenadas | Para que lo que es igual se reconozca como igual antes de buscar duplicados | Ej.: `sistemas_afectados` pasa de 92 a 78 combinaciones |
+| Duplicados exactos | Celda del notebook de clase | 0 |
+| Entidades que respondieron dos veces | Nombre normalizado + municipio. Las respuestas difieren, así que se conserva **la más reciente** | 7 entidades: 1.009 → **1.002 filas** |
+| Eliminar `correo`, `nombre`, `autoriza_datos` e `incidentes_ciber` | Una sola clase o vacías | −4 columnas |
+| Eliminar las 17 columnas de texto libre | No entran a los modelos. Siguen guardadas en la encuesta ampliada | −17 columnas |
+| Horas → `fecha_respuesta` y `duracion_min` | Para describir el llenado. **No son variables del modelo** | |
+| "No se ha podido determinar" | **Se deja como una categoría más** (decisión del equipo). Es la base de la H6 | Se conserva; llega al 63 % en algunas preguntas |
+| Varias opciones → una columna sí/no por opción | Para que el modelo use cada opción por separado | 5 preguntas → 45 columnas |
+| Marcar el bloque repetido: `bloque_repetido` y `grupo_patron` | No se borra. Al dividir, cada plantilla queda junta (división por grupos) y se reportan resultados con y sin el bloque. **No son variables del modelo** | **221 filas, 31 plantillas**, todas de Risaralda y todas "Crítico" |
+| Pasar a tipo categoría | Celda del notebook de clase. Ahorra memoria | 98 % menos memoria por columna |
 
-**Pendiente:**
-- Qué hacer con el bloque de Risaralda.
-- Cómo tratar los vacíos disfrazados ("No se ha podido determinar"). Recomendación: dejarlos como categoría propia, sin borrar filas.
+**Nota sobre el bloque.** En el reconocimiento eran 197 filas; después de normalizar son **221**. Las 24 de más ya tenían las mismas respuestas, pero escritas en distinto orden. Risaralda tiene 415 entidades: 221 en el bloque y 194 que responden normal.
+
+**Vacíos que quedan:** 93 celdas (0,11 %), en preguntas cerradas. Se imputan en el paso 9, después de dividir.
+
+**Resultado:** `data/interim/encuesta_limpia.csv`, con **1.002 filas × 82 columnas**. Diccionario en `references/diccionario_encuesta_limpia.csv`.

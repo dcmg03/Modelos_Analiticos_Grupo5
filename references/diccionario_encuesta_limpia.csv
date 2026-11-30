@@ -1,0 +1,83 @@
+﻿columna,tipo,valores_distintos,vacios,nota
+id,int64,1002,0,Identificador del formulario (no es variable del modelo)
+departamento,category,5,0,
+municipio,category,108,0,
+tipo_entidad,category,7,0,
+razon_social,str,854,0,Nombre de la entidad (no es variable del modelo)
+nivel_afectacion,category,5,0,
+riesgo_continuidad,category,4,0,
+estado_sistemas,category,5,4,
+energia_estable,category,3,0,
+estado_conectividad,category,4,0,
+zonas_incomunicadas,category,3,0,
+est_sistemas_info,category,4,0,
+est_correo,category,4,0,
+est_pagina_web,category,4,0,
+est_nube,category,4,2,
+est_servidores,category,4,0,
+est_pqrsdf,category,4,0,
+est_financieros,category,4,0,
+sede_contingencia,category,3,0,
+estado_infra,category,4,5,
+danos_estructurales,category,3,1,
+poliza_seguro,category,3,1,
+perdida_informacion,category,4,0,
+copias_seguridad,category,5,0,
+mecanismos_contingencia,category,5,0,
+control_cuentas,category,3,0,
+proveedores_sla,category,3,0,
+requiere_colcert,category,3,0,
+personal_afectado,category,3,0,
+personal_suficiente,category,5,0,
+servicio_esencial_afectado,category,4,0,
+digitalizar_tramite,category,3,0,
+intercambio_info,category,3,0,
+fecha_respuesta,datetime64[us],15,0,Fecha en que respondió (no es variable del modelo)
+duracion_min,float64,246,0,Minutos que tardó en llenar el formulario (no es variable del modelo)
+sistemas_afectados__bases_de_datos,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+sistemas_afectados__correo_electronico,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+sistemas_afectados__otros,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+sistemas_afectados__sede_electronica_o_pagina_web,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+sistemas_afectados__servicios_de_atencion_al_ciudadano,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+sistemas_afectados__servicios_en_la_nube,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+sistemas_afectados__servidores_o_centro_de_datos,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+sistemas_afectados__sistemas_administrativos_financieros_o_de_contratacion,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+sistemas_afectados__sistemas_de_informacion_misionales,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+energia_alternativa__dispone_de_alternativa_pero_esta_fuera_de_servicio,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+energia_alternativa__ninguna,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+energia_alternativa__otra,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+energia_alternativa__panel_solar,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+energia_alternativa__planta_electrica,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+energia_alternativa__ups,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+tipo_conexion__fibra_optica,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+tipo_conexion__internet_movil_3g_4g_o_5g,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+tipo_conexion__microondas,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+tipo_conexion__no_sabe,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+tipo_conexion__otro,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+tipo_conexion__radioenlace,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+tipo_conexion__satelital,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__almacenamiento_nas_o_san,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__cableado_estructurado,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__centro_de_datos_alterno_o_de_contingencia,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__centro_de_datos_o_cuarto_de_servidores,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__computadores_o_estaciones_de_trabajo,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__equipos_de_red_local,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__firewall_o_seguridad_perimetral,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__otra,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__plantas_electricas,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__refrigeracion_del_centro_de_datos,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__servidores_fisicos,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__sistema_antivirus,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__torres_antenas_o_enlaces_de_comunicaciones,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+infra_afectada__ups,float64,2,3,Opción de una pregunta de varias opciones (1 = la marcó)
+apoyo_tecnico__infraestructura_y_servidores,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+apoyo_tecnico__interoperabilidad,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+apoyo_tecnico__no_requiere_apoyo,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+apoyo_tecnico__otra,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+apoyo_tecnico__recuperacion_de_servicios_y_datos,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+apoyo_tecnico__redes_y_conectividad,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+apoyo_tecnico__seguridad_digital,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+apoyo_tecnico__servicios_en_nube,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+apoyo_tecnico__sistemas_de_informacion_y_bases_de_datos,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
+bloque_repetido,int64,2,0,1 si comparte exactamente sus respuestas con otra entidad (no es variable del modelo)
+grupo_patron,float64,801,11,Número de plantilla de respuestas; se usa para dividir por grupos (no es variable del modelo)
