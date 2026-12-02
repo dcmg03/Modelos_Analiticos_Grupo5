@@ -50,9 +50,12 @@ NO_MODELO = [
 # Lo que cada modelo NO puede ver porque contiene la respuesta (fuga).
 EXCLUIR_POR_OBJETIVO = {
     "clasificacion": [],
-    # Los 5 componentes con que se suma el índice:
-    "indice": ["energia_estable", "tipo_conexion__fibra_optica", "poliza_seguro",
-               "mecanismos_contingencia", "personal_suficiente"],
+    # Los 5 componentes con que se suma el índice. Se quitan TODOS los tipos de conexión
+    # (no solo la fibra), porque marcar "solo satelital" ya delata que no hay fibra:
+    "indice": ["energia_estable", "poliza_seguro", "mecanismos_contingencia", "personal_suficiente",
+               "tipo_conexion__fibra_optica", "tipo_conexion__internet_movil_3g_4g_o_5g",
+               "tipo_conexion__microondas", "tipo_conexion__no_sabe", "tipo_conexion__otro",
+               "tipo_conexion__radioenlace", "tipo_conexion__satelital"],
     # Las 7 preguntas con que se calcula el porcentaje, la pregunta que dice lo mismo
     # y el % de "no se sabe" (que cuenta, entre otras, esas mismas 7 preguntas):
     "servicios": ["est_sistemas_info", "est_correo", "est_pagina_web", "est_nube",

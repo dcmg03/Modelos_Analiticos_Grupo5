@@ -267,8 +267,8 @@ El análisis exploratorio encontró colegios de Risaralda **casi idénticos** al
 
 **Variables por modelo (`src/preparacion.py`):**
 - Fuera siempre: identificación/control, `municipio` (108 categorías, se usa departamento + IPM), `tipo_entidad` (se usa la agrupada), `energia_g` (misma pregunta que `energia_estable`), `n_servicios_afectados` y `n_servicios_evaluados`, y los otros objetivos.
-- Índice: sin sus 5 componentes. Servicios: sin las 7 preguntas de servicios, `servicio_esencial_afectado` y `pct_no_determinado` (cuenta también esas 7 preguntas).
-- Resultado: clasificación 78 variables, índice 73, servicios 69.
+- Índice: sin sus 5 componentes ni ningún tipo de conexión (como se decidió en `MA_04`). Servicios: sin las 7 preguntas de servicios, `servicio_esencial_afectado` y `pct_no_determinado` (cuenta también esas 7 preguntas).
+- Resultado: clasificación 78 variables, índice 67, servicios 69.
 
 **Receta del pipeline (igual a la sección 4 del notebook de clase):**
 - Numéricas: mediana + `StandardScaler`. Categóricas: más frecuente + `OneHotEncoder`.
