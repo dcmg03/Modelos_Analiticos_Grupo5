@@ -7,8 +7,8 @@ Referencia rápida. El **criterio de aceptación** es la "nota mínima para apro
 | **H1** | Regresión 1 | La pobreza, el departamento y el tipo de entidad explican la **vulnerabilidad digital** | Vigente |
 | **H2** | Clasificación | Con las respuestas de la encuesta se puede predecir el **nivel de afectación (5 clases)** | Vigente |
 | **H3** | Agrupamiento | Las entidades forman **grupos según el tipo de daño** | Reescrita el 29-nov |
-| **H4** | Regresión 2 | Los **servicios afectados** dependen más de la conectividad y la energía que de la pobreza | Propuesta |
-| **H5** | Regresión 1 y 2 | Las **variables transformadas** mejoran la regresión | Propuesta (lo pide el docente) |
+| **H4** | Regresión 2 | El **% de servicios afectados** depende más de la conectividad y la energía que de la pobreza | Confirmada (redacción ajustada 1-dic) |
+| **H5** | Regresión 1 y 2 | Las **variables transformadas** mejoran la regresión | Confirmada; umbral fijado (1-dic) |
 | **H6** | Comparación | Las entidades **sin personal TIC** son las que más responden "no se sabe" | Aprobada |
 
 ---
@@ -64,10 +64,13 @@ Referencia rápida. El **criterio de aceptación** es la "nota mínima para apro
 > **Por qué importa:** si se confirma, la forma más rápida de restablecer los servicios es **recuperar primero la conectividad y la energía**, sin importar el municipio. Complementa la H1: la H1 mira la fragilidad de antes, y la H4 el daño de después.
 
 
-- **Qué se espera:** el número de servicios afectados (`n_servicios_afectados`, de 0 a 7) se explica **más por la conectividad y la energía** que por la pobreza del municipio.
-- **Cómo se prueba:** regresión con servicios afectados como objetivo, comparando cuánto aporta cada variable (coeficientes estandarizados o importancia de variables).
-- **Cuándo se acepta:** si la conectividad y la energía pesan más que el IPM.
-- **Cuidado:** las 7 preguntas *"Estado actual de…"* no pueden ser variables de este modelo.
+- **Qué se espera** (redacción ajustada el 1-dic): controlando por departamento y tipo de entidad, **quitar la conectividad o la energía hace perder más R² que quitar el IPM** al explicar el **porcentaje de servicios afectados entre los que la entidad pudo revisar** (`pct_servicios_afectados`).
+- **Cómo se prueba:** "importancia por eliminación". Se entrena el modelo completo y luego se quita una variable a la vez (IPM, conectividad, energía), midiendo cuánto baja el R² con validación cruzada repetida. Se reporta también **sin el departamento**, porque el departamento explica el 55 % del IPM y puede "taparlo".
+- **Cuándo se acepta:** si la pérdida de R² al quitar la conectividad **o** la energía es mayor que la pérdida al quitar el IPM.
+- **Evidencia preliminar** (con el conteo, antes del cambio de objetivo): quitar la conectividad o la energía baja el R² entre 0,03 y 0,05, y quitar el IPM no cambia nada.
+- **Cuidado:**
+  - Las 7 preguntas *"Estado actual de…"* y los conteos de servicios no pueden ser variables de este modelo.
+  - Las entidades "sin conectividad" muchas veces **no pudieron revisar** sus servicios. Por eso el objetivo es el % entre los revisados y no el conteo.
 
 ## H5 · Variables transformadas (regresión)
 
@@ -82,8 +85,13 @@ Referencia rápida. El **criterio de aceptación** es la "nota mínima para apro
   - IPM por rangos (bajo / medio / alto).
   - Categorías ordenadas convertidas a escala (por aprobar en el análisis exploratorio).
   - Interacciones (por ejemplo, IPM × tipo de entidad).
-- **Cómo se prueba:** la misma regresión **con y sin** transformaciones, con validación cruzada repetida.
-- **Cuándo se acepta:** si el R² mejora de forma consistente. El tamaño mínimo de la mejora está **por definir**.
+- **Cómo se prueba:** la misma regresión **con y sin** transformaciones, con **las mismas variables de origen**. Solo cambia la forma de presentarlas (por ejemplo, one-hot frente a escala ordinal, número frente a rangos). Se usa validación cruzada repetida (5 × 10) con las mismas divisiones para las dos versiones.
+- **Cuándo se acepta** (fijado el 1-dic): se deben cumplir **las tres** condiciones, para cada objetivo por separado.
+  1. El R² promedio sube **al menos 0,05** (decisión del equipo: solo mejoras grandes).
+  2. La versión transformada gana en **al menos 8 de cada 10** divisiones de la validación cruzada.
+  3. La mejora **se mantiene sin el bloque repetido**.
+- **Cuidado:** si la versión transformada tiene **más variables** que la versión sin transformar, la mejora puede venir de la información extra y no de la transformación. Por eso se comparan las mismas variables. (En la evidencia preliminar, agregar variables subía el R² entre 0,04 y 0,16; eso **no** cuenta para la H5.)
+- **Escalas ordinales aprobadas:** ver [`references/escalas_ordinales.csv`](../references/escalas_ordinales.csv).
 
 ## H6 · Personal TIC y "no se sabe"
 
@@ -108,6 +116,6 @@ Referencia rápida. El **criterio de aceptación** es la "nota mínima para apro
 ## Pendientes
 
 - [x] Criterio de aceptación de la H2 (F1-macro ≥ 0,55; sin bloque ≥ 0,50)
-- [ ] Tamaño mínimo de mejora de la H5
-- [ ] Confirmar la H4 y la H5 con el equipo
-- [ ] Aprobar las escalas ordinales (en el análisis exploratorio)
+- [x] Umbral de la H5: R² + 0,05, 8 de cada 10 divisiones y sin bloque
+- [x] H4 y H5 confirmadas (consejo de agentes, 1-dic)
+- [x] Escalas ordinales: 7 preguntas (consejo de agentes, 1-dic)

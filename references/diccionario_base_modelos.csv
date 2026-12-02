@@ -88,6 +88,8 @@ tipo_entidad_g,str,4,0,variable nueva
 energia_g,str,2,0,variable nueva
 n_sistemas_afectados,float64,9,3,variable nueva
 n_infra_afectada,float64,13,3,variable nueva
-n_servicios_afectados,float64,8,2,objetivo de regresión
+n_servicios_afectados,float64,8,2,descriptiva (no entra al modelo de servicios)
+n_servicios_evaluados,float64,8,2,descriptiva (no entra al modelo de servicios)
+pct_servicios_afectados,float64,19,15,objetivo de regresión
 indice_vulnerabilidad,float64,6,1,objetivo de regresión
 pct_no_determinado,float64,30,0,variable nueva

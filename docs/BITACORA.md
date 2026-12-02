@@ -28,7 +28,7 @@ Se agrupan las entidades según **qué se les dañó**, no según cuánto.
 
 ### Regresión con dos variables objetivo
 1. **Índice de vulnerabilidad (0 a 5):** qué tan **frágil** era la entidad antes del sismo.
-2. **Servicios afectados (0 a 7):** **cuánto se dañó** la entidad. Es la opción A entre las candidatas; se descartaron el daño total y el índice de desconocimiento.
+2. **Porcentaje de servicios afectados entre los revisados (0 a 100):** **cuánto se dañó** la entidad. (Cambiado el 1-dic; antes era el conteo de 0 a 7.) Es la opción A entre las candidatas; se descartaron el daño total y el índice de desconocimiento.
 
 **Regla contra la fuga de información:** las preguntas con las que se calcula cada objetivo **no pueden** entrar como variables de su modelo.
 - En el índice de vulnerabilidad quedan fuera energía, fibra, póliza, contingencia y personal suficiente.
@@ -194,3 +194,24 @@ Ninguna variable "aprende" de los datos: cada una se calcula entidad por entidad
 - En el modelo de servicios afectados no entran las 7 `est_*`.
 
 **Resultado:** `data/processed/base_modelos.csv`, la **base final para los modelos**, con **1.002 filas × 92 columnas** y 102 celdas vacías que se rellenan después de dividir. En `references/diccionario_base_modelos.csv` está el rol de cada columna.
+
+---
+
+## Consejo de agentes · decisiones pendientes (1-dic)
+
+Se usó el plugin *agentic-council* con tres perspectivas: **Alchemist** (ciencia de datos), **Skeptic** (riesgos) y **Strategist** (alcance). Antes se midió la evidencia con los datos, y cada agente la revisó por separado. Lo que dependía de los datos lo decidió el consejo; lo que dependía de criterio, el equipo.
+
+| Tema | Decisión | Quién | Evidencia |
+|---|---|---|---|
+| División entrenamiento/prueba | **80/20**, por grupos (`grupo_patron`) y estratificada por las 5 clases | Consejo (unánime) | 40 divisiones: F1-macro 0,708 (DE 0,034) con 80/20 frente a 0,695 (DE 0,029) con 70/30. La diferencia es menor que la variación entre divisiones, y 80/20 entrena con más datos. Con 80/20 la clase más pequeña tiene unas 25 entidades en prueba. Se reporta junto con la validación cruzada repetida |
+| Umbral de la H5 | R² **+0,05**, gana en **8 de cada 10** divisiones, se mantiene **sin el bloque**, y se comparan **las mismas variables** | Valor 0,05: equipo. Reglas: consejo | El error estándar del R² es 0,006-0,007. El consejo detectó que comparar "agregar variables" con "transformarlas" habría sido un error |
+| H4 | Confirmada, con redacción ajustada (importancia por eliminación; también sin departamento) | Consejo | Quitar la conectividad o la energía baja el R² entre 0,03 y 0,05; quitar el IPM, cerca de 0. El departamento explica el 55 % del IPM |
+| Objetivo 2 de la regresión | **`pct_servicios_afectados`**: % de los servicios revisados que quedó afectado | Equipo | El conteo trataba "no se ha podido determinar" como "no afectado": 686 entidades tienen al menos un servicio así, y 425 tienen 4 o más. Quedan 987 entidades con dato; 13 no revisaron ningún servicio y 2 tienen respuestas vacías |
+| Escalas ordinales | 7 preguntas: conectividad, energía, personal afectado, riesgo de continuidad, daños estructurales, estado de la infraestructura y servicio esencial (ver `references/escalas_ordinales.csv`) | Consejo | En todas, el nivel de afectación sube de forma pareja con el orden (revisado sin el bloque) |
+| "No se ha podido determinar" en las escalas | **Fuera de la escala**, como indicador aparte ("no sabe"). En la ordinal queda vacía y se imputa dentro de cada pliegue | Consejo | Esas respuestas tienen un nivel alto pero pocos servicios afectados: es falta de información, no un grado de daño |
+| Sin escala | `estado_sistemas` (orden ambiguo entre "Aislado", "Parcial" y "En recuperación") y `copias_seguridad` (el nivel no sube de forma pareja). Van en one-hot | Consejo | |
+
+**Limitaciones que se declararán:**
+- Las sintéticas "hijas" de una real pueden quedar en entrenamiento mientras su "madre" queda en prueba. Por eso al final se calcula también el resultado solo con reales, usando la lista oculta.
+- Las escalas suponen distancias iguales entre niveles.
+- El IPM está mezclado con el departamento.

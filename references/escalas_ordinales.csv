@@ -1,0 +1,26 @@
+﻿pregunta,respuesta,codigo,nota
+estado_conectividad,Normal.,0,
+estado_conectividad,Degradada o inestable.,1,
+estado_conectividad,Disponible únicamente mediante mecanismos alternativos.,2,
+estado_conectividad,Sin conectividad.,3,
+energia_estable,"Sí, normal.",0,No entra al modelo del índice de vulnerabilidad (es componente)
+energia_estable,"Sí, pero intermitente.",1,No entra al modelo del índice de vulnerabilidad (es componente)
+energia_estable,No.,2,No entra al modelo del índice de vulnerabilidad (es componente)
+personal_afectado,No.,0,
+personal_afectado,Parcialmente.,1,
+personal_afectado,Sí.,2,
+riesgo_continuidad,No.,0,
+riesgo_continuidad,"Sí, existe riesgo, pero la operación continúa.",1,
+riesgo_continuidad,"Sí, afecta actualmente la operación.",2,
+riesgo_continuidad,No se ha podido determinar.,desconocido,
+danos_estructurales,No.,0,
+danos_estructurales,Sí.,1,
+danos_estructurales,Pendiente de evaluación.,desconocido,
+estado_infra,Operativa con afectaciones.,0,
+estado_infra,Daño parcial o requiere intervención.,1,
+estado_infra,Fuera de servicio o pérdida total.,2,
+estado_infra,Pendiente de evaluación.,desconocido,
+servicio_esencial_afectado,No.,0,No entra al modelo de servicios afectados (repite información del objetivo)
+servicio_esencial_afectado,"Sí, algún servicio o trámite digital esencial funciona parcialmente.",1,No entra al modelo de servicios afectados (repite información del objetivo)
+servicio_esencial_afectado,"Sí, algún servicio o trámite digital esencial está suspendido.",2,No entra al modelo de servicios afectados (repite información del objetivo)
+servicio_esencial_afectado,No se ha podido determinar.,desconocido,No entra al modelo de servicios afectados (repite información del objetivo)
