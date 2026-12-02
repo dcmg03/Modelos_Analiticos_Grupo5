@@ -250,3 +250,27 @@ El análisis exploratorio encontró colegios de Risaralda **casi idénticos** al
 - **Resultado:** 98 casi copias, todas de Risaralda (96 colegios; 93 "Crítico"). El bloque pasa de 221 a **319 entidades**. Una entidad normal difiere de las plantillas en unas 27 respuestas.
 - **Por qué:** para que el resultado "sin bloque" quede limpio y para que, al dividir por grupos, las casi copias queden del mismo lado que su plantilla.
 - Se volvieron a correr `MA_02` a `MA_05`. La base final ahora tiene la columna `tipo_bloque`.
+
+
+## Pasos 8 y 9 · División y receta del pipeline (`MA_06`)
+
+**División (una sola vez, para los tres modelos supervisados):**
+- 80 % entrenamiento (801) / 20 % prueba (201) con `StratifiedGroupKFold` (5 partes, se toma una), semilla 2026.
+- **Por grupos:** las copias del bloque (mismo `grupo_patron`) quedan del mismo lado. Las entidades fuera del bloque son su propio grupo. Resultado: 714 grupos, ninguno partido.
+- **Estratificada:** las 5 clases quedan con la misma proporción en los dos lados (Crítico 38,5 % / 38,3 %). El bloque es el 31,8 % en ambos.
+- Prueba sin bloque: 137 entidades, de ellas **13 Crítico**. Con ellas se mide la 2.ª condición de la H2; son pocas, así que ese resultado se lee con cuidado.
+- Se guardó en `data/processed/particion.csv` (id + particion). El agrupamiento no usa esta división.
+
+**Validación cruzada repetida (solo dentro del entrenamiento):**
+- 5 pliegues × 10 repeticiones = 50 rondas, por grupos. En clasificación, `StratifiedGroupKFold`; en regresión, `GroupKFold(shuffle=True)`. Cada entidad evalúa 10 veces; ningún grupo se parte.
+- La prueba se usa una sola vez, al final, con el modelo ya escogido.
+
+**Variables por modelo (`src/preparacion.py`):**
+- Fuera siempre: identificación/control, `municipio` (108 categorías, se usa departamento + IPM), `tipo_entidad` (se usa la agrupada), `energia_g` (misma pregunta que `energia_estable`), `n_servicios_afectados` y `n_servicios_evaluados`, y los otros objetivos.
+- Índice: sin sus 5 componentes. Servicios: sin las 7 preguntas de servicios, `servicio_esencial_afectado` y `pct_no_determinado` (cuenta también esas 7 preguntas).
+- Resultado: clasificación 78 variables, índice 73, servicios 69.
+
+**Receta del pipeline (igual a la sección 4 del notebook de clase):**
+- Numéricas: mediana + `StandardScaler`. Categóricas: más frecuente + `OneHotEncoder`.
+- **Versión transformada:** las 7 preguntas ordinales pasan a su escala (0, 1, 2…); "no se ha podido determinar" queda vacío y `SimpleImputer(add_indicator=True)` agrega una columna que lo marca. Mismas variables que la versión original (regla de la H5).
+- Comprobación de fuga: el escalador aprendió la media del IPM del entrenamiento (35,40), no la de toda la base (35,28).

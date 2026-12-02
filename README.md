@@ -55,10 +55,11 @@ Modelos_Analiticos_Grupo5/
 │   ├── raw/                   Encuesta original del MinTIC, tal como se descargó. NUNCA se modifica
 │   ├── external/              Fuentes de terceros: IPM municipal del DANE (Censo 2018)
 │   ├── interim/               Datos intermedios: encuesta ampliada, encuesta limpia y encuesta con IPM
-│   ├── processed/             Base final, limpia y lista para los modelos (base_modelos.csv)
+│   ├── processed/             Base final (base_modelos.csv) y división entrenamiento/prueba (particion.csv)
 │   └── control/               Lista de las entidades sintéticas. NO se usa en el proceso; solo para la revisión final
 │
 ├── notebooks/                 Un notebook por paso, numerados en orden
+├── src/preparacion.py         Receta común de los modelos: variables, pipeline y validación cruzada
 ├── models/                    Modelos entrenados (pendiente)
 ├── reports/figures/           Gráficas para el documento y la sustentación
 ├── references/                Diccionario de columnas y material de apoyo
@@ -80,9 +81,9 @@ Modelos_Analiticos_Grupo5/
 | 5 | Cruzar la encuesta con el IPM | `MA_03_Cruce_IPM` | ✅ |
 | 6 | Crear las variables nuevas | `MA_04_Variables` | ✅ |
 | 7 | Análisis exploratorio a fondo | `MA_05_EDA` | ✅ |
-| 8 | Dividir en entrenamiento y prueba (**80/20**, por grupos) + validación cruzada repetida | | ⏳ siguiente |
-| 9 | Imputar los vacíos (después de dividir) | | |
-| 10 | Modelos: clasificación, regresión y agrupamiento | | |
+| 8 | Dividir en entrenamiento y prueba (**80/20**, por grupos) + validación cruzada repetida (5 × 10) | `MA_06_Division_y_Pipeline` | ✅ |
+| 9 | Receta del pipeline (imputar y escalar dentro de cada pliegue), versión original y transformada | `MA_06_Division_y_Pipeline` | ✅ |
+| 10 | Modelos: clasificación, regresión y agrupamiento | `MA_07` a `MA_09` | ⏳ siguiente |
 
 El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)** y las hipótesis, en **[`docs/HIPOTESIS.md`](docs/HIPOTESIS.md)**.
 

@@ -1,11 +1,11 @@
-﻿columna,tipo,valores_distintos,vacios,rol
+columna,tipo,valores_distintos,vacios,rol
 id,int64,1002,0,no es variable del modelo (identificación o control)
 departamento,str,5,0,variable
-municipio,str,108,0,variable
+municipio,str,108,0,descriptiva (en los modelos se usa departamento + IPM)
 cod_mpio,int64,108,0,no es variable del modelo (identificación o control)
 ipm,float64,97,0,variable
 ipm_asignado,int64,2,0,no es variable del modelo (identificación o control)
-tipo_entidad,str,7,0,variable
+tipo_entidad,str,7,0,descriptiva (en los modelos se usa tipo_entidad_g)
 razon_social,str,854,0,no es variable del modelo (identificación o control)
 nivel_afectacion,str,5,0,objetivo de clasificación
 riesgo_continuidad,str,4,0,variable
@@ -86,7 +86,7 @@ bloque_repetido,int64,2,0,no es variable del modelo (identificación o control)
 grupo_patron,float64,703,11,no es variable del modelo (identificación o control)
 tipo_bloque,str,2,683,no es variable del modelo (identificación o control)
 tipo_entidad_g,str,4,0,variable nueva
-energia_g,str,2,0,variable nueva
+energia_g,str,2,0,descriptiva (en los modelos se usa energia_estable)
 n_sistemas_afectados,float64,9,3,variable nueva
 n_infra_afectada,float64,13,3,variable nueva
 n_servicios_afectados,float64,8,2,descriptiva (no entra al modelo de servicios)
