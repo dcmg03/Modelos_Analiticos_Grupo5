@@ -1,11 +1,11 @@
 # Hipótesis del proyecto
 
-Referencia rápida. Cada hipótesis dice **qué se espera**, **cómo se prueba** y **cuándo se acepta**. El historial de cómo se decidió cada una está en [`BITACORA.md`](BITACORA.md).
+Referencia rápida. El **criterio de aceptación** es la "nota mínima para aprobar" cada hipótesis, y se fija **antes** de entrenar los modelos. Cada hipótesis dice **qué se espera**, **cómo se prueba** y **cuándo se acepta**. El historial de cómo se decidió cada una está en [`BITACORA.md`](BITACORA.md).
 
 | | Modelo | Hipótesis | Estado |
 |---|---|---|---|
 | **H1** | Regresión 1 | La pobreza, el departamento y el tipo de entidad explican la **vulnerabilidad digital** | Vigente |
-| **H2** | Clasificación | Con las respuestas de la encuesta se puede predecir el **nivel de afectación (5 clases)** | Vigente. Falta el criterio de aceptación |
+| **H2** | Clasificación | Con las respuestas de la encuesta se puede predecir el **nivel de afectación (5 clases)** | Vigente |
 | **H3** | Agrupamiento | Las entidades forman **grupos según el tipo de daño** | Reescrita el 29-nov |
 | **H4** | Regresión 2 | Los **servicios afectados** dependen más de la conectividad y la energía que de la pobreza | Propuesta |
 | **H5** | Regresión 1 y 2 | Las **variables transformadas** mejoran la regresión | Propuesta (lo pide el docente) |
@@ -38,7 +38,11 @@ Referencia rápida. Cada hipótesis dice **qué se espera**, **cómo se prueba**
   - División **por grupos** (`grupo_patron`), para que las copias del bloque repetido queden del mismo lado.
   - Métricas: F1-macro, precisión y recall por clase, matriz de confusión 5×5 y kappa ponderado.
   - Resultados **con y sin el bloque repetido**.
-- **Cuándo se acepta:** **por definir con el equipo.** Referencia: un random forest solo con las respuestas cerradas dio un F1-macro de alrededor de 0,56 en datos reales (control de calidad de `MA_00`).
+- **Cuándo se acepta** (fijado el 1-dic, antes de entrenar): se deben cumplir **las dos** condiciones.
+  1. El mejor modelo alcanza un **F1-macro de al menos 0,55** en la prueba.
+  2. **Sin el bloque repetido** se mantiene en **al menos 0,50**. Así se comprueba que no acierta solo porque se aprendió las respuestas copiadas.
+  - Referencias: adivinar al azar entre 5 niveles da un F1-macro de alrededor de 0,20. Un random forest solo con las respuestas cerradas dio alrededor de 0,56 en datos reales (control de calidad de `MA_00`).
+  - *Qué es el F1-macro:* mide qué tan bien acierta el modelo en **cada uno** de los 5 niveles y saca el promedio. Así no lo engaña la clase más grande (Crítico).
 - **Comparación con Estadística:** allá el modelo era de 2 clases (F1 de 0,90 en la prueba y de 0,53 fuera de Risaralda). La comparación es descriptiva.
 
 ## H3 · Tipos de daño (agrupamiento)
@@ -103,7 +107,7 @@ Referencia rápida. Cada hipótesis dice **qué se espera**, **cómo se prueba**
 
 ## Pendientes
 
-- [ ] Criterio de aceptación de la H2
+- [x] Criterio de aceptación de la H2 (F1-macro ≥ 0,55; sin bloque ≥ 0,50)
 - [ ] Tamaño mínimo de mejora de la H5
 - [ ] Confirmar la H4 y la H5 con el equipo
 - [ ] Aprobar las escalas ordinales (en el análisis exploratorio)
