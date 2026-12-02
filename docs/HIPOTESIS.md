@@ -15,6 +15,11 @@ Referencia rápida. Cada hipótesis dice **qué se espera**, **cómo se prueba**
 
 ## H1 · Vulnerabilidad digital y pobreza (regresión)
 
+> **En palabras sencillas:** queremos saber si las entidades de municipios más pobres eran **más frágiles digitalmente antes del sismo**: sin energía estable, sin fibra, sin póliza, sin contingencia o sin personal TIC. No mide cuánto se dañaron, sino **qué tan preparadas estaban**.
+>
+> **Por qué importa:** si la pobreza predice la fragilidad, el MinTIC puede priorizar la prevención en los municipios más pobres **antes** del próximo desastre. Si no la predice, la fragilidad depende de otras cosas, como el tipo de entidad, y eso también es un hallazgo.
+
+
 - **Qué se espera:** la vulnerabilidad digital de una entidad (`indice_vulnerabilidad`, de 0 a 5) se explica por la pobreza de su municipio (`ipm`), su departamento y su tipo (`tipo_entidad_g`).
 - **Cómo se prueba:** regresión lineal como base, comparada con árbol de decisión, random forest y regresión de Poisson (el índice es un conteo de 0 a 5). Todo con validación cruzada repetida.
 - **Cuándo se acepta:** si algún modelo supera claramente a la regresión lineal base (versión A) en R².
@@ -22,6 +27,11 @@ Referencia rápida. Cada hipótesis dice **qué se espera**, **cómo se prueba**
 - **Referencia:** en Estadística la regresión lineal dio un R² de 0,23. Como el índice ahora se calcula con la pregunta de contingencia corregida, la base de comparación se vuelve a calcular en este curso.
 
 ## H2 · Nivel de afectación (clasificación)
+
+> **En palabras sencillas:** queremos saber si, con lo que cada entidad contó en la encuesta (cómo quedó su internet, su energía, sus sistemas, su personal), un modelo puede **adivinar qué tan grave fue su afectación** en la escala de 5 niveles.
+>
+> **Por qué importa:** si el modelo acierta, el MinTIC podría usarlo para **clasificar rápido** a entidades nuevas en una próxima emergencia y atender primero a las más graves. Además, el modelo muestra **qué respuestas pesan más** para que una entidad quede en "Crítico".
+
 
 - **Qué se espera:** con las respuestas de la encuesta (estado de conectividad, energía, sistemas, infraestructura, personal, etc.) se puede predecir en cuál de los **5 niveles** quedó cada entidad: Sin afectación, Bajo, Moderado, Alto o Crítico.
 - **Cómo se prueba:** regresión logística multinomial como base, comparada con árbol, random forest y KNN.
@@ -33,6 +43,11 @@ Referencia rápida. Cada hipótesis dice **qué se espera**, **cómo se prueba**
 
 ## H3 · Tipos de daño (agrupamiento)
 
+> **En palabras sencillas:** no todas las entidades se dañaron igual. A unas se les cayó el internet, a otras la luz y a otras los equipos. Queremos saber si existen **"familias" de entidades con el mismo tipo de daño**. El modelo las agrupa solo, sin que le digamos cuáles buscar, y nosotros les ponemos nombre.
+>
+> **Por qué importa:** cada familia necesita **una ayuda distinta**: técnicos de redes, plantas eléctricas o reposición de equipos. Así la ayuda se envía según lo que realmente se dañó.
+
+
 - **Qué se espera:** las entidades forman **al menos 3 grupos** según **qué se les dañó**: conexión, energía, sistemas o infraestructura. Así se sabría qué tipo de ayuda enviar a cada grupo.
 - **Variables que forman los grupos:** `estado_conectividad`, `energia_g`, `estado_sistemas`, `estado_infra`, `n_servicios_afectados`, `n_sistemas_afectados` y `n_infra_afectada`. `personal_afectado` entra como **interruptor**: se prueba con y sin ella.
 - **Cómo se prueba:** K-means o K-prototypes y agrupamiento jerárquico. El número de grupos se elige con el método del codo y la silueta. Después cada grupo se describe por departamento, tipo de entidad, IPM, nivel de afectación e índice de vulnerabilidad.
@@ -40,12 +55,22 @@ Referencia rápida. Cada hipótesis dice **qué se espera**, **cómo se prueba**
 
 ## H4 · Servicios afectados (regresión)
 
+> **En palabras sencillas:** queremos saber **qué explica que una entidad tuviera más servicios afectados** (correo, página web, sistemas, etc.). La sospecha es que pesa más **cómo quedaron su internet y su energía** que lo pobre que sea su municipio.
+>
+> **Por qué importa:** si se confirma, la forma más rápida de restablecer los servicios es **recuperar primero la conectividad y la energía**, sin importar el municipio. Complementa la H1: la H1 mira la fragilidad de antes, y la H4 el daño de después.
+
+
 - **Qué se espera:** el número de servicios afectados (`n_servicios_afectados`, de 0 a 7) se explica **más por la conectividad y la energía** que por la pobreza del municipio.
 - **Cómo se prueba:** regresión con servicios afectados como objetivo, comparando cuánto aporta cada variable (coeficientes estandarizados o importancia de variables).
 - **Cuándo se acepta:** si la conectividad y la energía pesan más que el IPM.
 - **Cuidado:** las 7 preguntas *"Estado actual de…"* no pueden ser variables de este modelo.
 
 ## H5 · Variables transformadas (regresión)
+
+> **En palabras sencillas:** a veces un dato funciona mejor si se presenta de otra forma. Por ejemplo, el IPM en "bajo / medio / alto" en lugar del número exacto, o un conteo "encogido" con logaritmo. Queremos comprobar si **presentar así los datos ayuda a que las regresiones expliquen mejor**.
+>
+> **Por qué importa:** es lo que pide el docente, y permite mostrar con números **si vale la pena transformar** o si los datos sin transformar ya funcionan igual.
+
 
 - **Qué se espera:** transformar las variables mejora las dos regresiones frente a usarlas sin transformar.
 - **Transformaciones:**
@@ -57,6 +82,17 @@ Referencia rápida. Cada hipótesis dice **qué se espera**, **cómo se prueba**
 - **Cuándo se acepta:** si el R² mejora de forma consistente. El tamaño mínimo de la mejora está **por definir**.
 
 ## H6 · Personal TIC y "no se sabe"
+
+> **En palabras sencillas:** muchas preguntas de la encuesta son técnicas, como *"¿cuál es el estado de sus servidores?"* o *"¿las copias de seguridad sirven?"*. Para responderlas, alguien tiene que revisar los equipos y saber qué está mirando. Si la entidad **no tiene personal TIC**, quien llena la encuesta (un funcionario administrativo, un rector) no puede evaluarlo, y lo honesto es responder **"No se ha podido determinar"**. La hipótesis dice que **sin personal técnico, la entidad no puede diagnosticar su propia situación**.
+>
+> **Ojo:** "no se sabe" **no es una respuesta incorrecta**. Es una respuesta sincera que revela **falta de capacidad para diagnosticar**.
+>
+> **Por qué importa:**
+> 1. Para el MinTIC: a esas entidades no basta con enviarles equipos. Primero necesitan **una visita técnica de diagnóstico**, porque ni siquiera saben qué se les dañó.
+> 2. Para el proyecto: sus respuestas son **menos confiables**, y eso puede explicar por qué a los modelos les cuesta acertar con ellas.
+>
+> **Para la sustentación:** que dos cosas vayan juntas no prueba que una cause la otra. El bloque de Risaralda podría crear la relación, porque son respuestas llenadas en masa. Por eso se prueba **con y sin el bloque**: si la relación se mantiene sin él, la hipótesis queda más firme.
+
 
 - **Qué se espera:** las entidades **sin personal TIC** tienen un mayor porcentaje de respuestas "No se ha podido determinar" (`pct_no_determinado`). Es decir, no saben cómo quedaron porque no tienen quién lo revise.
 - **Cómo se prueba:** comparar `pct_no_determinado` según `personal_suficiente`, con una prueba no paramétrica (Kruskal-Wallis o Mann-Whitney) y gráficas de caja. Con y sin el bloque repetido.
