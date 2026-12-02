@@ -54,7 +54,7 @@ Modelos_Analiticos_Grupo5/
 ├── data/                      Datos, ordenados por etapa
 │   ├── raw/                   Encuesta original del MinTIC, tal como se descargó. NUNCA se modifica
 │   ├── external/              Fuentes de terceros: IPM municipal del DANE (Censo 2018)
-│   ├── interim/               Datos intermedios: encuesta ampliada (con sintéticas) y encuesta limpia
+│   ├── interim/               Datos intermedios: encuesta ampliada, encuesta limpia y encuesta con IPM
 │   ├── processed/             Base final, limpia y lista para los modelos (pendiente)
 │   └── control/               Lista de las entidades sintéticas. NO se usa en el proceso; solo para la revisión final
 │
@@ -76,8 +76,8 @@ Modelos_Analiticos_Grupo5/
 | 2 | Agregar 600 entidades sintéticas a la encuesta sin limpiar | `MA_00_Generacion_Datos_Sinteticos` | ✅ |
 | 3 | Reconocimiento: revisar la base sin cambiar nada y listar los problemas | `MA_01_Reconocimiento` | ✅ |
 | 4 | Limpieza básica | `MA_02_Limpieza` | ✅ |
-| 5 | Cruzar la encuesta con el IPM | `MA_03_Cruce_IPM` | ⏳ siguiente |
-| 6 | Crear las variables nuevas | | |
+| 5 | Cruzar la encuesta con el IPM | `MA_03_Cruce_IPM` | ✅ |
+| 6 | Crear las variables nuevas | `MA_04_Variables` | ⏳ siguiente |
 | 7 | Análisis exploratorio a fondo | | |
 | 8 | Dividir en entrenamiento y prueba (70/30 u 80/20) + validación cruzada repetida | | |
 | 9 | Imputar los vacíos (después de dividir) | | |
@@ -95,6 +95,7 @@ El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)**
 | `anexo-censal-pobreza-municipal-2018.xlsx` | `data/external/` | IPM municipal del DANE, Censo 2018 (hoja `4_IPM Mpio dominios`) |
 | `Resultados_encuesta_entidades_Terremoto_ampliada.csv` (+ `.xlsx`) | `data/interim/` | Encuesta con 1.009 entidades: 409 reales + 600 sintéticas. El `.xlsx` es para explorarla en Excel |
 | `encuesta_limpia.csv` | `data/interim/` | Encuesta después de la limpieza: 1.002 entidades × 82 columnas |
+| `encuesta_ipm.csv` | `data/interim/` | Encuesta limpia + IPM del municipio: 1.002 entidades × 85 columnas |
 | `lista_oculta_sinteticos.csv` | `data/control/` | Los 600 ID sintéticos (417 a 1016) |
 | `diccionario_columnas_encuesta.csv` | `references/` | Las 61 columnas con su código (P0 a P60), nombre corto, tipo de pregunta y pregunta original |
 | `diccionario_encuesta_limpia.csv` | `references/` | Las 82 columnas de la encuesta limpia, con su tipo y cuáles no son variables del modelo |

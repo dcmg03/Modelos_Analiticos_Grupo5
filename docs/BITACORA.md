@@ -142,3 +142,19 @@ Sigue la sección 2 del notebook trabajado en clase ("limpieza antes de separar 
 **Vacíos que quedan:** 93 celdas (0,11 %), en preguntas cerradas. Se imputan en el paso 9, después de dividir.
 
 **Resultado:** `data/interim/encuesta_limpia.csv`, con **1.002 filas × 82 columnas**. Diccionario en `references/diccionario_encuesta_limpia.csv`.
+
+---
+
+## Paso 5 · Cruce con el IPM (`MA_03`)
+
+A cada entidad se le agregó el IPM de su municipio (DANE, Censo 2018). El cruce se hizo por **código del departamento + nombre del municipio normalizado** (sin tildes y en mayúsculas).
+
+| Caso | Qué se hizo | Por qué |
+|---|---|---|
+| 999 entidades | Cruzaron directo | El nombre coincide con el del DANE |
+| Santiago de Cali (13) | Equivalencia con "CALI" | Es el mismo municipio escrito distinto |
+| Nuevo Belén de Bajirá (3: 1 real y 2 sintéticas) | Se les asignó el **IPM de Riosucio (70,9)** y se marcan con `ipm_asignado = 1` | El municipio se creó en 2023 **separándolo de Riosucio** (Ordenanza 180 de 2023 de la Asamblea del Chocó, aprobada por referendo el 26-nov-2023). En el censo de 2018 esa población se contó dentro de Riosucio. Se prefirió esto a borrarlas (se perdería una entidad real) o a usar la mediana del Chocó (sería un promedio de otros municipios) |
+
+**IPM mediano por departamento:** Chocó 66,8 · Risaralda 36,5 · Caldas 29,3 · Valle 24,6 · Quindío 19,9.
+
+**Resultado:** `data/interim/encuesta_ipm.csv`, con **1.002 filas × 85 columnas** y ninguna entidad sin IPM. `ipm` sí es variable del modelo; `cod_mpio` e `ipm_asignado` no.
