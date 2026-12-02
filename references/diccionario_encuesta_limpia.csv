@@ -79,5 +79,6 @@ apoyo_tecnico__redes_y_conectividad,float64,2,0,Opción de una pregunta de varia
 apoyo_tecnico__seguridad_digital,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
 apoyo_tecnico__servicios_en_nube,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
 apoyo_tecnico__sistemas_de_informacion_y_bases_de_datos,float64,2,0,Opción de una pregunta de varias opciones (1 = la marcó)
-bloque_repetido,int64,2,0,1 si comparte exactamente sus respuestas con otra entidad (no es variable del modelo)
-grupo_patron,float64,801,11,Número de plantilla de respuestas; se usa para dividir por grupos (no es variable del modelo)
+bloque_repetido,int64,2,0,1 si es copia exacta o casi copia (3 respuestas distintas o menos) del bloque (no es variable del modelo)
+grupo_patron,float64,703,11,Número de plantilla de respuestas; se usa para dividir por grupos (no es variable del modelo)
+tipo_bloque,str,3,0,"exacto, casi o vacío (no es variable del modelo)"

@@ -83,7 +83,8 @@ apoyo_tecnico__seguridad_digital,float64,2,0,variable
 apoyo_tecnico__servicios_en_nube,float64,2,0,variable
 apoyo_tecnico__sistemas_de_informacion_y_bases_de_datos,float64,2,0,variable
 bloque_repetido,int64,2,0,no es variable del modelo (identificación o control)
-grupo_patron,float64,801,11,no es variable del modelo (identificación o control)
+grupo_patron,float64,703,11,no es variable del modelo (identificación o control)
+tipo_bloque,str,2,683,no es variable del modelo (identificación o control)
 tipo_entidad_g,str,4,0,variable nueva
 energia_g,str,2,0,variable nueva
 n_sistemas_afectados,float64,9,3,variable nueva

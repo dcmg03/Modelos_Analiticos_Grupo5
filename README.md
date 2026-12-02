@@ -97,7 +97,7 @@ El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)**
 | `Resultados_encuesta_entidades_Terremoto_ampliada.csv` (+ `.xlsx`) | `data/interim/` | Encuesta con 1.009 entidades: 409 reales + 600 sintéticas. El `.xlsx` es para explorarla en Excel |
 | `encuesta_limpia.csv` | `data/interim/` | Encuesta después de la limpieza: 1.002 entidades × 82 columnas |
 | `encuesta_ipm.csv` | `data/interim/` | Encuesta limpia + IPM del municipio: 1.002 entidades × 85 columnas |
-| `base_modelos.csv` | `data/processed/` | **Base final para los modelos**: 1.002 entidades × 94 columnas, con las variables nuevas |
+| `base_modelos.csv` | `data/processed/` | **Base final para los modelos**: 1.002 entidades × 95 columnas, con las variables nuevas |
 | `lista_oculta_sinteticos.csv` | `data/control/` | Los 600 ID sintéticos (417 a 1016) |
 | `diccionario_columnas_encuesta.csv` | `references/` | Las 61 columnas con su código (P0 a P60), nombre corto, tipo de pregunta y pregunta original |
 | `escalas_ordinales.csv` | `references/` | Escalas aprobadas para convertir respuestas ordenadas en números (variables transformadas) |
