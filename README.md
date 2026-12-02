@@ -55,7 +55,7 @@ Modelos_Analiticos_Grupo5/
 │   ├── raw/                   Encuesta original del MinTIC, tal como se descargó. NUNCA se modifica
 │   ├── external/              Fuentes de terceros: IPM municipal del DANE (Censo 2018)
 │   ├── interim/               Datos intermedios: encuesta ampliada, encuesta limpia y encuesta con IPM
-│   ├── processed/             Base final, limpia y lista para los modelos (pendiente)
+│   ├── processed/             Base final, limpia y lista para los modelos (base_modelos.csv)
 │   └── control/               Lista de las entidades sintéticas. NO se usa en el proceso; solo para la revisión final
 │
 ├── notebooks/                 Un notebook por paso, numerados en orden
@@ -77,8 +77,8 @@ Modelos_Analiticos_Grupo5/
 | 3 | Reconocimiento: revisar la base sin cambiar nada y listar los problemas | `MA_01_Reconocimiento` | ✅ |
 | 4 | Limpieza básica | `MA_02_Limpieza` | ✅ |
 | 5 | Cruzar la encuesta con el IPM | `MA_03_Cruce_IPM` | ✅ |
-| 6 | Crear las variables nuevas | `MA_04_Variables` | ⏳ siguiente |
-| 7 | Análisis exploratorio a fondo | | |
+| 6 | Crear las variables nuevas | `MA_04_Variables` | ✅ |
+| 7 | Análisis exploratorio a fondo | `MA_05_EDA` | ⏳ siguiente |
 | 8 | Dividir en entrenamiento y prueba (70/30 u 80/20) + validación cruzada repetida | | |
 | 9 | Imputar los vacíos (después de dividir) | | |
 | 10 | Modelos: clasificación, regresión y agrupamiento | | |
@@ -96,8 +96,10 @@ El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)**
 | `Resultados_encuesta_entidades_Terremoto_ampliada.csv` (+ `.xlsx`) | `data/interim/` | Encuesta con 1.009 entidades: 409 reales + 600 sintéticas. El `.xlsx` es para explorarla en Excel |
 | `encuesta_limpia.csv` | `data/interim/` | Encuesta después de la limpieza: 1.002 entidades × 82 columnas |
 | `encuesta_ipm.csv` | `data/interim/` | Encuesta limpia + IPM del municipio: 1.002 entidades × 85 columnas |
+| `base_modelos.csv` | `data/processed/` | **Base final para los modelos**: 1.002 entidades × 92 columnas, con las 7 variables nuevas |
 | `lista_oculta_sinteticos.csv` | `data/control/` | Los 600 ID sintéticos (417 a 1016) |
 | `diccionario_columnas_encuesta.csv` | `references/` | Las 61 columnas con su código (P0 a P60), nombre corto, tipo de pregunta y pregunta original |
+| `diccionario_base_modelos.csv` | `references/` | Las 92 columnas de la base final con su rol: objetivo, variable o no variable |
 | `diccionario_encuesta_limpia.csv` | `references/` | Las 82 columnas de la encuesta limpia, con su tipo y cuáles no son variables del modelo |
 
 **Sobre las entidades sintéticas.** Son entidades ficticias, creadas solo para el ejercicio académico, y se tratan como reales en todo el proceso. Se generaron con la técnica CART secuencial (*synthpop*). El control de calidad está en el notebook `MA_00`: las sintéticas reproducen los patrones reales sin inflar los resultados.

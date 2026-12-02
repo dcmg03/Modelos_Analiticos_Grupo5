@@ -21,14 +21,14 @@ Se agrupan las entidades según **qué se les dañó**, no según cuánto.
 - **`personal_afectado`:** queda como un interruptor (con / sin) para comparar cómo cambian los grupos.
 - **Variables que se usan después para describir los grupos**, sin formarlos: departamento, tipo de entidad, IPM, nivel de afectación e índice de vulnerabilidad.
 - **Variables que no entran:**
-  - Sede de contingencia, porque es preparación y no daño.
+  - Sede de contingencia, porque pregunta si la entidad **necesita** activar una sede de emergencia en gov.co, no qué se dañó. (Corregido el 1-dic: antes se había descrito como "preparación".)
   - Riesgo de continuidad, porque es una consecuencia del daño.
   - Zonas incomunicadas, porque habla del territorio y no de la entidad.
 - El modelo solo asigna un número de grupo. Los nombres de los grupos los pone el equipo.
 
 ### Regresión con dos variables objetivo
 1. **Índice de vulnerabilidad (0 a 5):** qué tan **frágil** era la entidad antes del sismo.
-2. **Servicios caídos (0 a 7):** **cuánto se dañó** la entidad. Es la opción A entre las candidatas; se descartaron el daño total y el índice de desconocimiento.
+2. **Servicios afectados (0 a 7):** **cuánto se dañó** la entidad. Es la opción A entre las candidatas; se descartaron el daño total y el índice de desconocimiento.
 
 **Regla contra la fuga de información:** las preguntas con las que se calcula cada objetivo **no pueden** entrar como variables de su modelo.
 - En el índice de vulnerabilidad quedan fuera energía, fibra, póliza, contingencia y personal suficiente.
@@ -49,7 +49,7 @@ Se mostrará **la misma regresión con y sin transformaciones** y se comparará 
 
 ### Variables nuevas que se crearán (paso 6)
 Son 6:
-- `n_servicios_caidos`, `n_sistemas_afectados` y `n_infra_afectada`.
+- `n_servicios_afectados`, `n_sistemas_afectados` y `n_infra_afectada`.
 - `indice_vulnerabilidad`.
 - `tipo_entidad_g`, que agrupa el tipo de entidad de 7 a 4 categorías.
 - `energia_g`, con 2 categorías.
@@ -158,3 +158,39 @@ A cada entidad se le agregó el IPM de su municipio (DANE, Censo 2018). El cruce
 **IPM mediano por departamento:** Chocó 66,8 · Risaralda 36,5 · Caldas 29,3 · Valle 24,6 · Quindío 19,9.
 
 **Resultado:** `data/interim/encuesta_ipm.csv`, con **1.002 filas × 85 columnas** y ninguna entidad sin IPM. `ipm` sí es variable del modelo; `cod_mpio` e `ipm_asignado` no.
+
+---
+
+## Paso 6 · Variables nuevas (`MA_04`)
+
+Ninguna variable "aprende" de los datos: cada una se calcula entidad por entidad con una regla fija. Por eso se crean antes de dividir.
+
+| Variable | Sale de | Regla | Resultado |
+|---|---|---|---|
+| `tipo_entidad_g` | Tipo de entidad (7) | IE, Alcaldía, Hospital-ESE y **Otra** (gobernación + institutos + otro) | 631 / 201 / 65 / 105 |
+| `energia_g` | *¿Suministro estable de energía?* | Normal / Inestable o sin energía | 755 / 247 |
+| `n_sistemas_afectados` (0-8) | *¿Qué sistemas están afectados?* | Opciones marcadas, sin "Otros" | 3 vacíos |
+| `n_infra_afectada` (0-13) | *¿Qué infraestructura TIC resultó afectada?* | Opciones marcadas, sin "Otra" | 3 vacíos |
+| `n_servicios_afectados` (0-7) | Las 7 *"Estado actual de…"* | "Fuera de servicio" + "Operativo con afectaciones" | 603 en 0, 35 en 7; 2 vacíos |
+| `indice_vulnerabilidad` (0-5) | 5 preguntas | 1 punto por fragilidad **confirmada** ("no se ha podido determinar" no suma) | Mayoría en 2 (487); 1 vacío |
+| `pct_no_determinado` (0-100) | 26 preguntas de una opción (sin la de personal) | % de respuestas "no se sabe" | Mediana 26,9 %; de 0 a 88,5 % |
+
+**Por qué "servicios afectados" y no "caídos":** si solo se contara "Fuera de servicio", 904 de 1.002 entidades (90 %) quedarían en 0, y el objetivo de regresión casi no tendría variación.
+
+**Componentes del índice** (entidades que suman cada punto):
+
+| Punto | Entidades |
+|---|---|
+| Energía inestable | 247 |
+| Sin fibra | 590 |
+| Sin póliza ("No.") | 250 |
+| Sin mecanismos de contingencia ("No existen.") | 271 |
+| Sin personal TIC suficiente | 629 |
+
+**Corrección (1-dic).** El punto de contingencia sale de `mecanismos_contingencia` (*"¿cuenta con mecanismos de contingencia o recuperación… y pudieron activarse?"*). No sale de `sede_contingencia`, que pregunta si la entidad **requiere** activar una sede de emergencia en gov.co.
+
+**Regla contra la fuga de información:**
+- En el modelo del índice no entran `energia_estable`, `energia_g`, `tipo_conexion__*`, `poliza_seguro`, `mecanismos_contingencia` ni `personal_suficiente`.
+- En el modelo de servicios afectados no entran las 7 `est_*`.
+
+**Resultado:** `data/processed/base_modelos.csv`, la **base final para los modelos**, con **1.002 filas × 92 columnas** y 102 celdas vacías que se rellenan después de dividir. En `references/diccionario_base_modelos.csv` está el rol de cada columna.

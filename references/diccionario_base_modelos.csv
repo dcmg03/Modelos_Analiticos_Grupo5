@@ -1,0 +1,93 @@
+﻿columna,tipo,valores_distintos,vacios,rol
+id,int64,1002,0,no es variable del modelo (identificación o control)
+departamento,str,5,0,variable
+municipio,str,108,0,variable
+cod_mpio,int64,108,0,no es variable del modelo (identificación o control)
+ipm,float64,97,0,variable
+ipm_asignado,int64,2,0,no es variable del modelo (identificación o control)
+tipo_entidad,str,7,0,variable
+razon_social,str,854,0,no es variable del modelo (identificación o control)
+nivel_afectacion,str,5,0,objetivo de clasificación
+riesgo_continuidad,str,4,0,variable
+estado_sistemas,str,5,4,variable
+energia_estable,str,3,0,variable
+estado_conectividad,str,4,0,variable
+zonas_incomunicadas,str,3,0,variable
+est_sistemas_info,str,4,0,variable
+est_correo,str,4,0,variable
+est_pagina_web,str,4,0,variable
+est_nube,str,4,2,variable
+est_servidores,str,4,0,variable
+est_pqrsdf,str,4,0,variable
+est_financieros,str,4,0,variable
+sede_contingencia,str,3,0,variable
+estado_infra,str,4,5,variable
+danos_estructurales,str,3,1,variable
+poliza_seguro,str,3,1,variable
+perdida_informacion,str,4,0,variable
+copias_seguridad,str,5,0,variable
+mecanismos_contingencia,str,5,0,variable
+control_cuentas,str,3,0,variable
+proveedores_sla,str,3,0,variable
+requiere_colcert,str,3,0,variable
+personal_afectado,str,3,0,variable
+personal_suficiente,str,5,0,variable
+servicio_esencial_afectado,str,4,0,variable
+digitalizar_tramite,str,3,0,variable
+intercambio_info,str,3,0,variable
+fecha_respuesta,str,15,0,no es variable del modelo (identificación o control)
+duracion_min,float64,246,0,no es variable del modelo (identificación o control)
+sistemas_afectados__bases_de_datos,float64,2,3,variable
+sistemas_afectados__correo_electronico,float64,2,3,variable
+sistemas_afectados__otros,float64,2,3,variable
+sistemas_afectados__sede_electronica_o_pagina_web,float64,2,3,variable
+sistemas_afectados__servicios_de_atencion_al_ciudadano,float64,2,3,variable
+sistemas_afectados__servicios_en_la_nube,float64,2,3,variable
+sistemas_afectados__servidores_o_centro_de_datos,float64,2,3,variable
+sistemas_afectados__sistemas_administrativos_financieros_o_de_contratacion,float64,2,3,variable
+sistemas_afectados__sistemas_de_informacion_misionales,float64,2,3,variable
+energia_alternativa__dispone_de_alternativa_pero_esta_fuera_de_servicio,float64,2,0,variable
+energia_alternativa__ninguna,float64,2,0,variable
+energia_alternativa__otra,float64,2,0,variable
+energia_alternativa__panel_solar,float64,2,0,variable
+energia_alternativa__planta_electrica,float64,2,0,variable
+energia_alternativa__ups,float64,2,0,variable
+tipo_conexion__fibra_optica,float64,2,0,variable
+tipo_conexion__internet_movil_3g_4g_o_5g,float64,2,0,variable
+tipo_conexion__microondas,float64,2,0,variable
+tipo_conexion__no_sabe,float64,2,0,variable
+tipo_conexion__otro,float64,2,0,variable
+tipo_conexion__radioenlace,float64,2,0,variable
+tipo_conexion__satelital,float64,2,0,variable
+infra_afectada__almacenamiento_nas_o_san,float64,2,3,variable
+infra_afectada__cableado_estructurado,float64,2,3,variable
+infra_afectada__centro_de_datos_alterno_o_de_contingencia,float64,2,3,variable
+infra_afectada__centro_de_datos_o_cuarto_de_servidores,float64,2,3,variable
+infra_afectada__computadores_o_estaciones_de_trabajo,float64,2,3,variable
+infra_afectada__equipos_de_red_local,float64,2,3,variable
+infra_afectada__firewall_o_seguridad_perimetral,float64,2,3,variable
+infra_afectada__otra,float64,2,3,variable
+infra_afectada__plantas_electricas,float64,2,3,variable
+infra_afectada__refrigeracion_del_centro_de_datos,float64,2,3,variable
+infra_afectada__servidores_fisicos,float64,2,3,variable
+infra_afectada__sistema_antivirus,float64,2,3,variable
+infra_afectada__torres_antenas_o_enlaces_de_comunicaciones,float64,2,3,variable
+infra_afectada__ups,float64,2,3,variable
+apoyo_tecnico__infraestructura_y_servidores,float64,2,0,variable
+apoyo_tecnico__interoperabilidad,float64,2,0,variable
+apoyo_tecnico__no_requiere_apoyo,float64,2,0,variable
+apoyo_tecnico__otra,float64,2,0,variable
+apoyo_tecnico__recuperacion_de_servicios_y_datos,float64,2,0,variable
+apoyo_tecnico__redes_y_conectividad,float64,2,0,variable
+apoyo_tecnico__seguridad_digital,float64,2,0,variable
+apoyo_tecnico__servicios_en_nube,float64,2,0,variable
+apoyo_tecnico__sistemas_de_informacion_y_bases_de_datos,float64,2,0,variable
+bloque_repetido,int64,2,0,no es variable del modelo (identificación o control)
+grupo_patron,float64,801,11,no es variable del modelo (identificación o control)
+tipo_entidad_g,str,4,0,variable nueva
+energia_g,str,2,0,variable nueva
+n_sistemas_afectados,float64,9,3,variable nueva
+n_infra_afectada,float64,13,3,variable nueva
+n_servicios_afectados,float64,8,2,objetivo de regresión
+indice_vulnerabilidad,float64,6,1,objetivo de regresión
+pct_no_determinado,float64,30,0,variable nueva
