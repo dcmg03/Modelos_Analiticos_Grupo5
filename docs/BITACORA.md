@@ -215,3 +215,26 @@ Se usó el plugin *agentic-council* con tres perspectivas: **Alchemist** (cienci
 - Las sintéticas "hijas" de una real pueden quedar en entrenamiento mientras su "madre" queda en prueba. Por eso al final se calcula también el resultado solo con reales, usando la lista oculta.
 - Las escalas suponen distancias iguales entre niveles.
 - El IPM está mezclado con el departamento.
+
+---
+
+## Paso 7 · Análisis exploratorio (`MA_05`)
+
+Es **descriptivo**: no escoge variables. La selección se hará dentro de cada modelo y solo con el entrenamiento. Todo se calculó con y sin el bloque. Las gráficas están en `reports/figures/eda_*.png`.
+
+| # | Hallazgo | Qué significa para los modelos |
+|---|---|---|
+| 1 | **El bloque infla "Crítico"**: es el 38 % de las entidades con el bloque y el 21 % sin él. Sin el bloque, las 5 clases quedan bastante parejas (16 % a 28 %) | Clasificación: usar pesos por clase, F1-macro y siempre reportar con y sin bloque (H2) |
+| 2 | Las variables más relacionadas con el nivel son de **consecuencia operativa**: riesgo de continuidad (V = 0,51 sin bloque), estado de los sistemas, personal afectado, conectividad, daños estructurales y energía (V de 0,41 a 0,47) | Buenas candidatas para la clasificación. `SelectKBest` decidirá dentro del modelo |
+| 3 | **El % de "no se sabe" se relaciona fuerte con el nivel** (ρ = 0,71 con bloque y 0,50 sin bloque): quien no sabe cómo quedó suele declararse más afectado | Variable útil para la clasificación. Conecta con la H6 |
+| 4 | **¿Colegio o Risaralda?** Es sobre todo **Risaralda**. Los colegios tienen más "Crítico" que las demás entidades en Caldas (13 % frente a 3 %), Chocó (12 % frente a 2 %) y Risaralda (80 % frente a 10 %), pero no en Valle (6 % frente a 13 %) ni en Quindío (0 % en ambos). La diferencia enorme está en Risaralda | El departamento y el tipo de entidad se mezclan. Al interpretar, no atribuir todo a "ser colegio" |
+| 5 | **Aun sin el bloque, los colegios de Risaralda se parecen mucho al bloque**: 152 colegios, 80 % "Crítico" y una mediana de 73 % de "no se sabe". Son respuestas **casi** iguales al bloque, pero no idénticas, por eso no quedaron marcadas | **Decisión para el equipo:** ampliar la marca del bloque a las respuestas "casi iguales", o dejarla como está y declararlo como limitación |
+| 6 | **Índice de vulnerabilidad:** ninguna variable candidata tiene una relación fuerte (la mayor es la conectividad, ρ = 0,21 sin bloque; el IPM, 0,12) | Anticipa un **R² bajo** en la regresión 1, como en Estadística (0,23). Sería un hallazgo: la fragilidad no se explica bien con lo que trae la encuesta |
+| 7 | **% de servicios afectados:** se relaciona con los sistemas afectados (ρ = 0,36), la energía inestable (0,31) y la infraestructura afectada (0,31). El IPM casi no (−0,07). El 59 % de las entidades tiene 0 % | La H4 va bien encaminada. Con tantos ceros, conviene probar modelos no lineales (árbol, random forest) |
+| 8 | **H4 (primera mirada):** quitar la conectividad hace perder 0,041 de R² y quitar la energía 0,031; quitar el IPM, 0,000. Sin departamento: 0,052, 0,060 y 0,001 | Se confirma la dirección de la H4. La prueba formal se hace con el entrenamiento |
+| 9 | **Variables que dicen casi lo mismo** (ρ ≥ 0,6): daños estructurales con riesgo de continuidad (0,74), personal afectado con % de "no se sabe" (0,71), conectividad con riesgo de continuidad (0,68). `energia_estable` y `energia_g` son la misma información | En la regresión lineal no meter juntas las que dicen lo mismo, o usar regularización. Usar **solo una** versión de la energía |
+| 10 | **Daños para el agrupamiento:** ninguna pareja supera 0,6. La más alta es conectividad con personal afectado (0,44 sin bloque). Las opciones de infraestructura se marcan casi independientes (máximo 0,44: cableado con centro de datos) | Buena señal para la H3: cada daño aporta algo distinto y pueden salir grupos diferenciados |
+| 11 | **H6 (primera mirada):** el % de "no se sabe" es mucho mayor sin personal TIC. Mediana del 73 % frente al 15 % (insuficiente o parcial) y al 12 % (suficiente) con bloque. **Sin bloque se mantiene**: 35 % frente a 15 % y 12 % (Kruskal-Wallis p ≈ 10⁻³⁹) | La H6 va bien encaminada y no depende del bloque |
+| 12 | **Las 7 escalas ordinales funcionan:** en todas, el nivel promedio sube con el código (revisado sin bloque) | Se pueden usar en las variables transformadas (H5) |
+
+**Pendiente de decisión (hallazgo 5):** ampliar la marca del bloque a las respuestas "casi iguales" de los colegios de Risaralda, o dejarla como está y declararlo como limitación.

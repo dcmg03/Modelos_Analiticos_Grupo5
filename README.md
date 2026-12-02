@@ -60,7 +60,7 @@ Modelos_Analiticos_Grupo5/
 │
 ├── notebooks/                 Un notebook por paso, numerados en orden
 ├── models/                    Modelos entrenados (pendiente)
-├── reports/figures/           Gráficas para el documento y la sustentación (pendiente)
+├── reports/figures/           Gráficas para el documento y la sustentación
 ├── references/                Diccionario de columnas y material de apoyo
 ├── docs/BITACORA.md           Qué se decidió en cada paso y por qué
 ├── docs/HIPOTESIS.md          Las 6 hipótesis: qué se espera, cómo se prueba, cuándo se acepta
@@ -79,8 +79,8 @@ Modelos_Analiticos_Grupo5/
 | 4 | Limpieza básica | `MA_02_Limpieza` | ✅ |
 | 5 | Cruzar la encuesta con el IPM | `MA_03_Cruce_IPM` | ✅ |
 | 6 | Crear las variables nuevas | `MA_04_Variables` | ✅ |
-| 7 | Análisis exploratorio a fondo | `MA_05_EDA` | ⏳ siguiente |
-| 8 | Dividir en entrenamiento y prueba (**80/20**, por grupos) + validación cruzada repetida | | |
+| 7 | Análisis exploratorio a fondo | `MA_05_EDA` | ✅ |
+| 8 | Dividir en entrenamiento y prueba (**80/20**, por grupos) + validación cruzada repetida | | ⏳ siguiente |
 | 9 | Imputar los vacíos (después de dividir) | | |
 | 10 | Modelos: clasificación, regresión y agrupamiento | | |
 
