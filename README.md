@@ -63,6 +63,7 @@ Modelos_Analiticos_Grupo5/
 ├── reports/figures/           Gráficas para el documento y la sustentación (pendiente)
 ├── references/                Diccionario de columnas y material de apoyo
 ├── docs/BITACORA.md           Qué se decidió en cada paso y por qué
+├── docs/HIPOTESIS.md          Las 6 hipótesis: qué se espera, cómo se prueba, cuándo se acepta
 └── requirements.txt           Librerías de Python necesarias
 ```
 
@@ -83,7 +84,7 @@ Modelos_Analiticos_Grupo5/
 | 9 | Imputar los vacíos (después de dividir) | | |
 | 10 | Modelos: clasificación, regresión y agrupamiento | | |
 
-El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)**.
+El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)** y las hipótesis, en **[`docs/HIPOTESIS.md`](docs/HIPOTESIS.md)**.
 
 ---
 

@@ -1,0 +1,73 @@
+# Hipótesis del proyecto
+
+Referencia rápida. Cada hipótesis dice **qué se espera**, **cómo se prueba** y **cuándo se acepta**. El historial de cómo se decidió cada una está en [`BITACORA.md`](BITACORA.md).
+
+| | Modelo | Hipótesis | Estado |
+|---|---|---|---|
+| **H1** | Regresión 1 | La pobreza, el departamento y el tipo de entidad explican la **vulnerabilidad digital** | Vigente |
+| **H2** | Clasificación | Con las respuestas de la encuesta se puede predecir el **nivel de afectación (5 clases)** | Vigente. Falta el criterio de aceptación |
+| **H3** | Agrupamiento | Las entidades forman **grupos según el tipo de daño** | Reescrita el 29-nov |
+| **H4** | Regresión 2 | Los **servicios afectados** dependen más de la conectividad y la energía que de la pobreza | Propuesta |
+| **H5** | Regresión 1 y 2 | Las **variables transformadas** mejoran la regresión | Propuesta (lo pide el docente) |
+| **H6** | Comparación | Las entidades **sin personal TIC** son las que más responden "no se sabe" | Aprobada |
+
+---
+
+## H1 · Vulnerabilidad digital y pobreza (regresión)
+
+- **Qué se espera:** la vulnerabilidad digital de una entidad (`indice_vulnerabilidad`, de 0 a 5) se explica por la pobreza de su municipio (`ipm`), su departamento y su tipo (`tipo_entidad_g`).
+- **Cómo se prueba:** regresión lineal como base, comparada con árbol de decisión, random forest y regresión de Poisson (el índice es un conteo de 0 a 5). Todo con validación cruzada repetida.
+- **Cuándo se acepta:** si algún modelo supera claramente a la regresión lineal base (versión A) en R².
+- **Cuidado:** las 5 preguntas con las que se calcula el índice no pueden ser variables del modelo.
+- **Referencia:** en Estadística la regresión lineal dio un R² de 0,23. Como el índice ahora se calcula con la pregunta de contingencia corregida, la base de comparación se vuelve a calcular en este curso.
+
+## H2 · Nivel de afectación (clasificación)
+
+- **Qué se espera:** con las respuestas de la encuesta (estado de conectividad, energía, sistemas, infraestructura, personal, etc.) se puede predecir en cuál de los **5 niveles** quedó cada entidad: Sin afectación, Bajo, Moderado, Alto o Crítico.
+- **Cómo se prueba:** regresión logística multinomial como base, comparada con árbol, random forest y KNN.
+  - División **por grupos** (`grupo_patron`), para que las copias del bloque repetido queden del mismo lado.
+  - Métricas: F1-macro, precisión y recall por clase, matriz de confusión 5×5 y kappa ponderado.
+  - Resultados **con y sin el bloque repetido**.
+- **Cuándo se acepta:** **por definir con el equipo.** Referencia: un random forest solo con las respuestas cerradas dio un F1-macro de alrededor de 0,56 en datos reales (control de calidad de `MA_00`).
+- **Comparación con Estadística:** allá el modelo era de 2 clases (F1 de 0,90 en la prueba y de 0,53 fuera de Risaralda). La comparación es descriptiva.
+
+## H3 · Tipos de daño (agrupamiento)
+
+- **Qué se espera:** las entidades forman **al menos 3 grupos** según **qué se les dañó**: conexión, energía, sistemas o infraestructura. Así se sabría qué tipo de ayuda enviar a cada grupo.
+- **Variables que forman los grupos:** `estado_conectividad`, `energia_g`, `estado_sistemas`, `estado_infra`, `n_servicios_afectados`, `n_sistemas_afectados` y `n_infra_afectada`. `personal_afectado` entra como **interruptor**: se prueba con y sin ella.
+- **Cómo se prueba:** K-means o K-prototypes y agrupamiento jerárquico. El número de grupos se elige con el método del codo y la silueta. Después cada grupo se describe por departamento, tipo de entidad, IPM, nivel de afectación e índice de vulnerabilidad.
+- **Cuándo se acepta:** si salen al menos 3 grupos que se puedan interpretar y la **silueta es mayor que 0,25**.
+
+## H4 · Servicios afectados (regresión)
+
+- **Qué se espera:** el número de servicios afectados (`n_servicios_afectados`, de 0 a 7) se explica **más por la conectividad y la energía** que por la pobreza del municipio.
+- **Cómo se prueba:** regresión con servicios afectados como objetivo, comparando cuánto aporta cada variable (coeficientes estandarizados o importancia de variables).
+- **Cuándo se acepta:** si la conectividad y la energía pesan más que el IPM.
+- **Cuidado:** las 7 preguntas *"Estado actual de…"* no pueden ser variables de este modelo.
+
+## H5 · Variables transformadas (regresión)
+
+- **Qué se espera:** transformar las variables mejora las dos regresiones frente a usarlas sin transformar.
+- **Transformaciones:**
+  - Logaritmo en los conteos.
+  - IPM por rangos (bajo / medio / alto).
+  - Categorías ordenadas convertidas a escala (por aprobar en el análisis exploratorio).
+  - Interacciones (por ejemplo, IPM × tipo de entidad).
+- **Cómo se prueba:** la misma regresión **con y sin** transformaciones, con validación cruzada repetida.
+- **Cuándo se acepta:** si el R² mejora de forma consistente. El tamaño mínimo de la mejora está **por definir**.
+
+## H6 · Personal TIC y "no se sabe"
+
+- **Qué se espera:** las entidades **sin personal TIC** tienen un mayor porcentaje de respuestas "No se ha podido determinar" (`pct_no_determinado`). Es decir, no saben cómo quedaron porque no tienen quién lo revise.
+- **Cómo se prueba:** comparar `pct_no_determinado` según `personal_suficiente`, con una prueba no paramétrica (Kruskal-Wallis o Mann-Whitney) y gráficas de caja. Con y sin el bloque repetido.
+- **Cuándo se acepta:** si las entidades sin personal TIC tienen una mediana mayor y la diferencia es significativa (p < 0,05).
+- **Cuidado:** la pregunta de personal no entra en el cálculo del porcentaje.
+
+---
+
+## Pendientes
+
+- [ ] Criterio de aceptación de la H2
+- [ ] Tamaño mínimo de mejora de la H5
+- [ ] Confirmar la H4 y la H5 con el equipo
+- [ ] Aprobar las escalas ordinales (en el análisis exploratorio)
