@@ -126,3 +126,22 @@ El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)**
 - DANE (2020). *Medida de pobreza multidimensional municipal de fuente censal 2018*.
 - Nowok, B., Raab, G. M. y Dibben, C. (2016). synthpop: Bespoke creation of synthetic data in R. *Journal of Statistical Software, 74*(11). https://doi.org/10.18637/jss.v074.i11
 - DrivenData. *Cookiecutter Data Science*. https://cookiecutter-data-science.drivendata.org/
+
+---
+
+## La aplicación (Streamlit)
+
+Una aplicación pensada para quien no es estadístico: una idea por pantalla, con el detalle técnico en los notebooks.
+
+| Pantalla | Qué muestra |
+|---|---|
+| Inicio | Qué se hizo y el hallazgo principal |
+| ¿Cómo quedaron las entidades? | Nivel de afectación por departamento y tipo de entidad, con o sin el bloque de Risaralda |
+| Tipos de daño | Los 5 grupos de `MA_09`, con ejemplos reales |
+| Simulador | Estima el nivel de afectación, el % de servicios afectados y el índice de vulnerabilidad (usa los modelos guardados en `models/`) |
+| ¿Qué descubrimos? | Las seis hipótesis y sus gráficas |
+
+```bash
+pip install -r requirements.txt
+streamlit run app/streamlit_app.py
+```

@@ -1,0 +1,223 @@
+"""Aplicación del Grupo 5 · Modelos Analíticos (UPTC).
+
+Una idea por pantalla, para quien no es estadístico. El detalle técnico está en los
+notebooks (MA_00 a MA_10) y en docs/BITACORA.md.
+
+Cómo correrla (desde la carpeta raíz del repositorio):
+    pip install -r requirements.txt
+    streamlit run app/streamlit_app.py
+"""
+import sys
+from pathlib import Path
+
+import altair as alt
+import joblib
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
+from src import preparacion as prep  # noqa: E402
+
+st.set_page_config(page_title="Daño digital tras el terremoto", page_icon="🌐", layout="wide")
+
+NIVELES = ["Sin afectación TIC", "Bajo", "Moderado", "Alto", "Crítico"]
+COLORES = ["#9ecae1", "#6baed6", "#fdae6b", "#fb6a4a", "#a50f15"]
+GRUPOS = {
+    1: ("No pudieron evaluar casi nada",
+        "Sin conectividad y sin poder revisar sus sistemas ni su infraestructura. Casi todas son del bloque de respuestas "
+        "repetidas de Risaralda. **No es un tipo de daño: es falta de información.**"),
+    2: ("Daño leve o parcial",
+        "Casi no tienen servicios afectados y una tercera parte quedó sin afectación TIC."),
+    3: ("Servicios afectados con energía inestable",
+        "Varios servicios caídos (en promedio 5 de 7), con energía inestable en 6 de cada 10."),
+    4: ("Sistemas de información afectados",
+        "Varios sistemas afectados (en promedio 4,6), con energía inestable en 6 de cada 10."),
+    5: ("Infraestructura física afectada",
+        "Mucha infraestructura dañada (en promedio 5,6 elementos); 6 de cada 10 con daño parcial o pérdida total."),
+}
+
+
+# ---------------------------------------------------------------- datos y modelos
+@st.cache_data
+def cargar_base():
+    b = pd.read_csv(RAIZ / "data" / "processed" / "base_modelos.csv")
+    g = pd.read_csv(RAIZ / "reports" / "agrupamiento_asignacion.csv")
+    return b.merge(g, on="id", how="left")
+
+
+@st.cache_resource
+def cargar_modelo(objetivo):
+    nombre = {"clasificacion": "clasificacion_ganador", "indice": "regresion_indice_ganador",
+              "servicios": "regresion_servicios_ganador"}[objetivo]
+    return joblib.load(RAIZ / "models" / f"{nombre}.joblib")
+
+
+@st.cache_data
+def fila_tipica(objetivo):
+    """Fila con la respuesta más común (categorías) o la mediana (números) del entrenamiento."""
+    X_tr = prep.cargar_conjuntos(objetivo)[0]
+    fila = {}
+    for c in X_tr.columns:
+        s = X_tr[c]
+        fila[c] = s.median() if pd.api.types.is_numeric_dtype(s) else s.mode().iloc[0]
+    return pd.DataFrame([fila])
+
+
+base = cargar_base()
+
+# ---------------------------------------------------------------- menú
+st.sidebar.title("🌐 Daño digital tras el terremoto")
+st.sidebar.caption("Grupo 5 · Modelos Analíticos · UPTC · Semestre II 2026")
+pagina = st.sidebar.radio("¿Qué quiere ver?", [
+    "1. Inicio", "2. ¿Cómo quedaron las entidades?", "3. Tipos de daño",
+    "4. Simulador", "5. ¿Qué descubrimos?"], label_visibility="collapsed")
+st.sidebar.divider()
+st.sidebar.caption("Datos: encuesta del MinTIC (2026) e IPM del DANE (2018). "
+                   "Incluye 600 entidades sintéticas con fines académicos.")
+
+# ---------------------------------------------------------------- 1. Inicio
+if pagina.startswith("1"):
+    st.title("¿Qué se dañó, y a quién ayudar primero?")
+    st.write("El 10 de agosto de 2026 un terremoto de magnitud 7,4 afectó a entidades públicas de cinco departamentos. "
+             "El MinTIC les preguntó cómo quedaron. Con esas respuestas construimos modelos para entender **qué se dañó** "
+             "y **qué tan frágiles eran**.")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Entidades analizadas", f"{len(base):,}".replace(",", "."))
+    c2.metric("Departamentos", base.departamento.nunique())
+    c3.metric("Hipótesis aceptadas (de 6)", "4", help="H2, H3 (con reservas), H4 (efecto débil) y H6")
+    st.info("**Lo más importante que encontramos:** la fragilidad digital depende del **tipo de entidad** y del "
+            "**departamento**, no de qué tan pobre sea el municipio. Y las entidades **sin personal técnico** son las que "
+            "menos saben cómo quedaron.")
+    st.caption("Use el menú de la izquierda. Cada pantalla muestra una sola idea.")
+
+# ---------------------------------------------------------------- 2. Cómo quedaron
+elif pagina.startswith("2"):
+    st.header("¿Cómo quedaron las entidades?")
+    st.write("Elija un grupo de entidades y vea cómo se reparte su nivel de afectación.")
+    c1, c2, c3 = st.columns(3)
+    dep = c1.selectbox("Departamento", ["Todos"] + sorted(base.departamento.unique()))
+    tipo = c2.selectbox("Tipo de entidad", ["Todos"] + sorted(base.tipo_entidad_g.unique()))
+    con_bloque = c3.toggle("Incluir las copias del bloque de Risaralda", value=True,
+                           help="319 entidades de Risaralda respondieron casi igual. Quitarlas muestra un panorama menos inflado.")
+    d = base.copy()
+    if dep != "Todos": d = d[d.departamento == dep]
+    if tipo != "Todos": d = d[d.tipo_entidad_g == tipo]
+    if not con_bloque: d = d[d.bloque_repetido == 0]
+    if len(d) == 0:
+        st.warning("No hay entidades con esa combinación.")
+    else:
+        pct = d.nivel_afectacion.value_counts(normalize=True).reindex(NIVELES).fillna(0).mul(100).round(1).reset_index()
+        pct.columns = ["Nivel", "% de entidades"]
+        graf = alt.Chart(pct).mark_bar().encode(
+            x=alt.X("Nivel:N", sort=NIVELES, axis=alt.Axis(labelAngle=0)), y=alt.Y("% de entidades:Q"),
+            color=alt.Color("Nivel:N", sort=NIVELES, scale=alt.Scale(domain=NIVELES, range=COLORES), legend=None),
+            tooltip=["Nivel", "% de entidades"]).properties(height=340)
+        st.altair_chart(graf, width="stretch")
+        crit = pct.loc[pct.Nivel == "Crítico", "% de entidades"].iloc[0]
+        st.metric(f"{len(d)} entidades · en nivel Crítico", f"{crit:.0f} %")
+        with st.expander("Ver las entidades"):
+            st.dataframe(d[["razon_social", "municipio", "departamento", "tipo_entidad_g", "nivel_afectacion"]]
+                         .rename(columns={"razon_social": "Entidad", "municipio": "Municipio", "departamento": "Departamento",
+                                          "tipo_entidad_g": "Tipo", "nivel_afectacion": "Nivel"}), hide_index=True)
+
+# ---------------------------------------------------------------- 3. Tipos de daño
+elif pagina.startswith("3"):
+    st.header("Tipos de daño")
+    st.write("Dejamos que el modelo juntara solo a las entidades que se parecen en **qué se les dañó**. Salieron cinco grupos.")
+    g = st.radio("Grupo", list(GRUPOS), format_func=lambda k: f"{k}. {GRUPOS[k][0]}", horizontal=False)
+    d = base[base.grupo == g]
+    st.subheader(GRUPOS[g][0])
+    st.markdown(GRUPOS[g][1])
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Entidades", len(d))
+    c2.metric("Sin conectividad", f"{(d.estado_conectividad == 'Sin conectividad.').mean()*100:.0f} %")
+    c3.metric("Nivel Crítico", f"{(d.nivel_afectacion == 'Crítico').mean()*100:.0f} %")
+    with st.expander("Ejemplos de entidades de este grupo"):
+        ej = d[d.bloque_repetido == 0].sample(min(5, int((d.bloque_repetido == 0).sum())), random_state=2026) \
+            if (d.bloque_repetido == 0).any() else d.head(5)
+        st.dataframe(ej[["razon_social", "municipio", "tipo_entidad_g", "nivel_afectacion"]], hide_index=True)
+    st.caption("Reserva: sin el bloque de Risaralda los cuatro tipos de daño (grupos 2 a 5) se mezclan bastante. "
+               "Son familias útiles para pensar la ayuda, no categorías perfectas.")
+
+# ---------------------------------------------------------------- 4. Simulador
+elif pagina.startswith("4"):
+    st.header("Simulador")
+    st.write("Cuente cómo quedó una entidad y el modelo estima su nivel de afectación. "
+             "Las demás preguntas de la encuesta se rellenan con la respuesta más común.")
+    c1, c2 = st.columns(2)
+    with c1:
+        dep = st.selectbox("Departamento", sorted(base.departamento.unique()))
+        mun = st.selectbox("Municipio", sorted(base[base.departamento == dep].municipio.unique()))
+        tipo = st.selectbox("Tipo de entidad", sorted(base.tipo_entidad_g.unique()))
+        cont = st.selectbox("¿Hay riesgo para la continuidad de la operación?",
+                            ["No.", "Sí, existe riesgo, pero la operación continúa.", "Sí, afecta actualmente la operación.",
+                             "No se ha podido determinar."])
+        conect = st.selectbox("Estado de la conectividad",
+                              ["Normal.", "Degradada o inestable.", "Disponible únicamente mediante mecanismos alternativos.",
+                               "Sin conectividad."])
+    with c2:
+        energia = st.selectbox("¿La energía es estable?", ["Sí, normal.", "Sí, pero intermitente.", "No."])
+        sist = st.selectbox("Estado de los sistemas de información",
+                            ["Operativo.", "Operativo con afectaciones.", "Fuera de servicio.",
+                             "No aplica o no se ha podido determinar."])
+        pers = st.selectbox("¿Quedó afectado el personal?", ["No.", "Parcialmente.", "Sí."])
+        colcert = st.selectbox("¿Pide apoyo del ColCERT?", ["No.", "En evaluación.", "Sí."])
+    ipm = float(base[(base.departamento == dep) & (base.municipio == mun)].ipm.mean())
+    dato = {"departamento": dep, "tipo_entidad_g": tipo, "riesgo_continuidad": cont, "estado_conectividad": conect,
+            "energia_estable": energia, "est_sistemas_info": sist, "personal_afectado": pers, "requiere_colcert": colcert,
+            "ipm": ipm}
+
+    def predecir(obj):
+        X = fila_tipica(obj).copy()
+        for k, v in dato.items():
+            if k in X.columns and not (obj == "indice" and k == "energia_estable"):
+                X.loc[0, k] = v
+        return X
+
+    if st.button("Estimar", type="primary"):
+        mod = cargar_modelo("clasificacion")
+        p = mod.predict_proba(predecir("clasificacion"))[0]
+        probs = pd.Series(p, index=mod.classes_).reindex(NIVELES)
+        nivel = probs.idxmax()
+        st.subheader(f"Nivel estimado: {nivel}")
+        st.caption(f"Seguridad del modelo en esa respuesta: {probs.max()*100:.0f} %")
+        df = probs.mul(100).round(1).reset_index(); df.columns = ["Nivel", "Probabilidad (%)"]
+        st.altair_chart(alt.Chart(df).mark_bar().encode(
+            x=alt.X("Nivel:N", sort=NIVELES, axis=alt.Axis(labelAngle=0)), y="Probabilidad (%):Q",
+            color=alt.Color("Nivel:N", scale=alt.Scale(domain=NIVELES, range=COLORES), legend=None)).properties(height=260),
+            width="stretch")
+        r1, r2 = st.columns(2)
+        serv = float(np.clip(cargar_modelo("servicios").predict(predecir("servicios"))[0], 0, 100))
+        ind = float(np.clip(cargar_modelo("indice").predict(predecir("indice"))[0], 0, 5))
+        r1.metric("% de servicios afectados (estimado)", f"{serv:.0f} %")
+        r2.metric("Índice de vulnerabilidad previo (0 a 5)", f"{ind:.1f}")
+        with st.expander("¿Qué tan confiable es esto?"):
+            st.write("Es un ejercicio de 'qué pasaría si', no un diagnóstico. En el examen final, con entidades que el modelo "
+                     "nunca había visto, el nivel de afectación tuvo un F1-macro de 0,66 (0,57 con solo entidades reales). "
+                     "Acierta casi siempre 'Crítico' y se confunde más entre 'Bajo' y 'Moderado'. El índice de vulnerabilidad "
+                     "se predice poco (R² de 0,26) y los servicios afectados algo mejor (R² de 0,43).")
+
+# ---------------------------------------------------------------- 5. Qué descubrimos
+else:
+    st.header("¿Qué descubrimos?")
+    st.write("Antes de entrenar escribimos seis hipótesis y cómo íbamos a decidir si se cumplían. Este fue el resultado.")
+    tabla = pd.DataFrame([
+        ("H1", "La pobreza, el departamento y el tipo de entidad explican la vulnerabilidad", "❌ No", "El IPM casi no aporta; pesa el tipo de entidad"),
+        ("H2", "Se puede predecir el nivel de afectación (5 niveles)", "✅ Sí", "F1-macro 0,66 (0,57 con solo reales)"),
+        ("H3", "Las entidades forman grupos según el tipo de daño", "🟡 Con reservas", "Silueta 0,28; sin el bloque, 0,13"),
+        ("H4", "La conectividad y la energía pesan más que la pobreza en los servicios afectados", "✅ Sí, débil", "Diferencias pequeñas"),
+        ("H5", "Transformar las variables mejora la regresión", "❌ No", "La mejor mejora fue +0,005"),
+        ("H6", "Sin personal TIC, más respuestas 'no se sabe'", "✅ Sí", "Se mantiene sin el bloque de Risaralda")],
+        columns=["", "Hipótesis", "¿Se cumplió?", "En una frase"])
+    st.dataframe(tabla, hide_index=True, width="stretch")
+    ver = st.selectbox("Ver una gráfica", ["Qué pesa más en la clasificación", "Qué pesa más en la regresión",
+                                          "Los cinco tipos de daño", "Personal TIC y 'no se sabe'"])
+    fig = {"Qué pesa más en la clasificación": "clf_03_importancia.png", "Qué pesa más en la regresión": "reg_06_importancia.png",
+           "Los cinco tipos de daño": "agr_03_grupos_perfil.png", "Personal TIC y 'no se sabe'": "h6_01_personal_no_se_sabe.png"}[ver]
+    st.image(str(RAIZ / "reports" / "figures" / fig))
+    with st.expander("Para tener en cuenta"):
+        st.write("- 319 de las 1.002 entidades son un bloque de respuestas casi idénticas de Risaralda; por eso se reporta todo también 'sin bloque'.\n"
+                 "- 600 entidades son sintéticas (con fines académicos). Con solo entidades reales los resultados se mantienen, "
+                 "y la clasificación baja de 0,66 a 0,57.\n- Los hallazgos son asociaciones, no causas.")
