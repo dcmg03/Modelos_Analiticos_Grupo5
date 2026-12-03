@@ -286,3 +286,22 @@ Cada tarea tiene un modelo de referencia ("tonto") que hay que superar. Todos se
 | Agrupamiento (tipos de daño) | — | K-means y jerárquico de Ward (dendrograma para escoger el número de grupos) | Silueta > 0,25 y estabilidad al repetir (H3) |
 
 La regresión lineal y el árbol de decisión son los del notebook de clase.
+
+## Paso 10a · Clasificación (`MA_07`) — H2 aceptada
+
+**Búsqueda de parámetros** (cada combinación por los mismos 50 simulacros, versión transformada, `class_weight="balanced"`):
+- Regresión logística: `C = 0,1` (F1-macro 0,655).
+- Árbol de decisión: profundidad 8, mínimo 1 por hoja (0,612).
+- Random Forest: 200 árboles, profundidad 10, mínimo 1 por hoja, 30 % de las variables por pregunta (0,708).
+
+**Comparación en los 50 simulacros (F1-macro promedio):** Random Forest original 0,712 ± 0,029 · Random Forest transformada 0,708 · logística transformada 0,655 · árbol transformada 0,612 · referencia 0,111. El Random Forest le gana a la logística en 47 de 50 simulacros. Original y transformada quedan prácticamente iguales.
+
+**Examen final (una sola vez, Random Forest original):**
+- F1-macro prueba **0,661** (meta ≥ 0,55) · sin bloque **0,583** (meta ≥ 0,50, 137 entidades) → **H2 aceptada**.
+- Kappa ponderado 0,880; exactitud 0,721.
+- Por clase: Crítico 0,95, Sin afectación 0,78, Alto 0,62, Moderado 0,54, Bajo 0,42.
+- Limitación: fuera del bloque encuentra 5 de 13 "Crítico" (recall 0,38; precisión 1,00).
+
+**Variables que más pesan (permutación en la prueba):** riesgo para la continuidad (caída de 0,122), estado de los sistemas de información, energía estable, requiere ColCERT, departamento.
+
+Modelo guardado en `models/clasificacion_ganador.joblib`; simulacros en `reports/clasificacion_simulacros.csv`; figuras `reports/figures/clf_01` a `clf_04`.
