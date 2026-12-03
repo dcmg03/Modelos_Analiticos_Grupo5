@@ -325,3 +325,17 @@ Modelo guardado en `models/clasificacion_ganador.joblib`; simulacros en `reports
 **Lo que más pesa (permutación en la prueba):** índice → tipo de entidad (0,199), departamento (0,059), % de "no se sabe" (0,042). Servicios → personal afectado (0,069), conectividad (0,034), departamento (0,032).
 
 Modelos en `models/regresion_*_ganador.joblib`; simulacros en `reports/regresion_simulacros.csv`; figuras `reports/figures/reg_01` a `reg_06`.
+
+## Paso 10c · Agrupamiento (`MA_09`) — H3 aceptada con reservas
+
+**Datos:** las 1.002 entidades (agrupar no usa entrenamiento y prueba). Variables: `estado_conectividad`, `energia_g`, `estado_sistemas`, `estado_infra`, `n_servicios_afectados`, `n_sistemas_afectados`, `n_infra_afectada`, más `personal_afectado` como interruptor. "No se ha podido determinar" y "Pendiente de evaluación" se dejaron como categoría propia (son la respuesta del 50 %).
+
+**Número de grupos (regla fijada antes de mirar):** entre 3 y 8, el menor cuya silueta de K-means queda a menos de 0,01 de la mejor → **5 grupos** con y sin `personal_afectado`.
+
+**Resultados:** silueta K-means 0,278 (Ward 0,248) con `personal_afectado`; 0,255 (Ward 0,186) sin ella. Estabilidad (5 grupos, con interruptor): ARI 0,79 entre 30 semillas y 0,96 con submuestras del 80 %. K-means vs Ward: ARI 0,75.
+
+**Grupos:** 1 (373) no pudo evaluar nada — es el bloque de Risaralda (96 % Risaralda, 86 % copias, 92 % Crítico); 2 (368) daño leve; 3 (107) servicios afectados + energía inestable; 4 (68) sistemas de información afectados; 5 (86) infraestructura física afectada.
+
+**Reserva:** sin el bloque (683 entidades) la silueta cae a 0,13 (0,22–0,23 con 3 o 4 grupos). Los cuatro tipos de daño se solapan; el 0,278 depende del grupo 1. El IPM mediano de los grupos 2 a 5 está entre 27 y 32: los grupos no se explican por pobreza.
+
+Salidas: `reports/agrupamiento_asignacion.csv`, `reports/figures/agr_01` a `agr_03`.
