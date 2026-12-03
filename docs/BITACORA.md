@@ -274,3 +274,15 @@ El análisis exploratorio encontró colegios de Risaralda **casi idénticos** al
 - Numéricas: mediana + `StandardScaler`. Categóricas: más frecuente + `OneHotEncoder`.
 - **Versión transformada:** las 7 preguntas ordinales pasan a su escala (0, 1, 2…); "no se ha podido determinar" queda vacío y `SimpleImputer(add_indicator=True)` agrega una columna que lo marca. Mismas variables que la versión original (regla de la H5).
 - Comprobación de fuga: el escalador aprendió la media del IPM del entrenamiento (35,40), no la de toda la base (35,28).
+
+## Modelos que se van a comparar (2-dic)
+
+Cada tarea tiene un modelo de referencia ("tonto") que hay que superar. Todos se comparan con la misma validación cruzada repetida (5 × 10, por grupos) de `MA_06`; la prueba se usa una sola vez con el ganador.
+
+| Tarea | Referencia | Modelos | Nota principal |
+|---|---|---|---|
+| Clasificación (5 niveles) | `DummyClassifier` (clase más frecuente) | Regresión logística multinomial (`class_weight="balanced"`), árbol de decisión, Random Forest (`class_weight="balanced"`) | F1-macro (H2) y kappa ponderado |
+| Regresión (índice y % de servicios; versión original y transformada) | `DummyRegressor` (media) | Regresión lineal con regularización (Ridge, por la multicolinealidad del EDA), árbol de decisión, Random Forest | R² y MAE (H1, H4, H5) |
+| Agrupamiento (tipos de daño) | — | K-means y jerárquico de Ward (dendrograma para escoger el número de grupos) | Silueta > 0,25 y estabilidad al repetir (H3) |
+
+La regresión lineal y el árbol de decisión son los del notebook de clase.
