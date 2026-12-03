@@ -5,11 +5,11 @@ Referencia rápida. El **criterio de aceptación** es la "nota mínima para apro
 | | Modelo | Hipótesis | Estado |
 |---|---|---|---|
 | **H1** | Regresión 1 | La pobreza, el departamento y el tipo de entidad explican la **vulnerabilidad digital** | **No aceptada** (2-dic): ningún modelo supera a la lineal base; el IPM casi no aporta |
-| **H2** | Clasificación | Con las respuestas de la encuesta se puede predecir el **nivel de afectación (5 clases)** | **Aceptada** (2-dic): F1-macro 0,661 en la prueba y 0,583 sin bloque |
+| **H2** | Clasificación | Con las respuestas de la encuesta se puede predecir el **nivel de afectación (5 clases)** | **Aceptada** (2-dic): F1-macro 0,661 en la prueba y 0,583 sin bloque. **Con solo entidades reales: 0,571 (IC 0,46–0,67) y 0,486 sin bloque → se mantiene con reservas** |
 | **H3** | Agrupamiento | Las entidades forman **grupos según el tipo de daño** | **Aceptada con reservas** (2-dic): silueta 0,278, pero 0,13 sin el bloque de Risaralda |
 | **H4** | Regresión 2 | El **% de servicios afectados** depende más de la conectividad y la energía que de la pobreza | **Aceptada, con efecto débil** (2-dic) |
 | **H5** | Regresión 1 y 2 | Las **variables transformadas** mejoran la regresión | **No aceptada** (2-dic): la mayor mejora fue +0,005 de R² |
-| **H6** | Comparación | Las entidades **sin personal TIC** son las que más responden "no se sabe" | Aprobada |
+| **H6** | Comparación | Las entidades **sin personal TIC** son las que más responden "no se sabe" | **Aceptada** (2-dic): mediana mayor sin personal TIC en las 4 comparaciones; efecto 0,33 sin bloque y solo reales |
 
 ---
 

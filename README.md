@@ -86,6 +86,7 @@ Modelos_Analiticos_Grupo5/
 | 10a | Clasificación (5 niveles): H2 aceptada, Random Forest F1-macro 0,661 en la prueba | `MA_07_Clasificacion` | ✅ |
 | 10b | Regresión: índice de vulnerabilidad y % de servicios afectados (H1 no aceptada, H4 aceptada con efecto débil, H5 no aceptada) | `MA_08_Regresion` | ✅ |
 | 10c | Agrupamiento: tipos de daño (H3 aceptada con reservas) | `MA_09_Agrupamiento` | ✅ |
+| 11 | H6 (aceptada) y revisión final solo con entidades reales | `MA_10_H6_y_Revision_Final` | ✅ |
 
 El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)** y las hipótesis, en **[`docs/HIPOTESIS.md`](docs/HIPOTESIS.md)**.
 

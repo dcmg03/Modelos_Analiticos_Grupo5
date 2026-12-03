@@ -339,3 +339,15 @@ Modelos en `models/regresion_*_ganador.joblib`; simulacros en `reports/regresion
 **Reserva:** sin el bloque (683 entidades) la silueta cae a 0,13 (0,22–0,23 con 3 o 4 grupos). Los cuatro tipos de daño se solapan; el 0,278 depende del grupo 1. El IPM mediano de los grupos 2 a 5 está entre 27 y 32: los grupos no se explican por pobreza.
 
 Salidas: `reports/agrupamiento_asignacion.csv`, `reports/figures/agr_01` a `agr_03`.
+
+## Paso 11 · H6 y revisión final con entidades reales (`MA_10`)
+
+**H6 aceptada.** Mediana de `pct_no_determinado` sin personal TIC contra insuficiente/parcial y suficiente: todas 73,1 / 15,4 / 11,5; sin bloque 23,1 / 15,4 / 11,5; solo reales 73,1 / 11,5 / 7,7; reales sin bloque 19,2 / 11,5 / 7,7. p < 0,001 en las cuatro (Kruskal-Wallis y Mann-Whitney). Tamaño del efecto (delta de Cliff) 0,76 con todas y 0,33–0,39 sin bloque: el bloque exagera la relación, pero sin él sigue.
+
+**Revisión final** (lista oculta `data/control`, usada por primera vez): 402 reales, 600 sintéticas; la prueba tiene 82 reales (59 sin bloque).
+- Clasificación F1-macro con solo reales: 0,571 (IC 95 % 0,46–0,67); sin bloque 0,486 (59); kappa 0,816; por clase Crítico 0,93, Sin afectación 0,67, Alto 0,59, Moderado 0,38, Bajo 0,30. Reentrenado solo con reales 0,505; referencia 0,105. → H2 se mantiene con reservas (meta 0,55 y 0,50).
+- Índice R² 0,326 (IC 0,15–0,45); reentrenado 0,288. Servicios R² 0,427 (IC 0,18–0,57), MAE 14,7 (ref. 24,0); reentrenado 0,357.
+- Agrupamiento: silueta solo reales 0,285 (todas 0,278); sin bloque 0,123; reagrupando solo reales k=3/4/5: 0,282/0,281/0,285. Las sintéticas se reparten parecido en los 5 grupos.
+- Conclusión: las sintéticas no inflaron la prueba de regresión ni el agrupamiento; en clasificación el resultado baja con solo reales pero sigue sobre la meta de la H2 por poco.
+
+Figura `reports/figures/h6_01_personal_no_se_sabe.png`.
