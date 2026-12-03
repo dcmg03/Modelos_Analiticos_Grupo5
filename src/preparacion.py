@@ -3,11 +3,14 @@ Receta de preparación compartida por los modelos (paso 9).
 
 Aquí NO se entrena ningún modelo. Solo se define:
   1. Qué columnas entran a cada modelo (y cuáles se excluyen y por qué).
-  2. Cómo se preparan (imputar, escalar, codificar), en dos versiones:
+  2. Cómo se preparan (imputar, escalar, codificar), en tres versiones:
        - "original":     todas las preguntas de selección como categorías (one-hot).
        - "transformada": las 7 preguntas con escala natural pasan a números 0, 1, 2...
                          y la respuesta "no se sabe" queda como un indicador aparte.
-     Las dos versiones usan LAS MISMAS variables; solo cambia la forma de codificarlas (regla de la H5).
+       - "transformada_completa": lo anterior + logaritmo en los conteos
+                         (n_sistemas_afectados, n_infra_afectada) + IPM por rangos (bajo/medio/alto,
+                         con los cortes aprendidos del entrenamiento). Se usa en la regresión (H5).
+     Todas usan LAS MISMAS variables; solo cambia la forma de codificarlas (regla de la H5).
   3. La validación cruzada repetida por grupos que usarán MA_07, MA_08 y MA_09.
 
 Todo lo que "aprende" algo de los datos (medianas, medias, categorías) vive dentro del
@@ -21,7 +24,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import StratifiedGroupKFold, GroupKFold
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, KBinsDiscretizer, OneHotEncoder, StandardScaler
 
 RAIZ = Path(__file__).resolve().parents[1]
 SEMILLA = 2026
@@ -85,22 +88,29 @@ def a_escala(X):
 # ---------------------------------------------------------------------------
 # 3. Qué columnas entran a cada modelo
 # ---------------------------------------------------------------------------
-def columnas_modelo(base, objetivo):
-    """Devuelve (numericas, categoricas) para el objetivo indicado."""
-    fuera = set(NO_MODELO) | set(OBJETIVOS.values()) | set(EXCLUIR_POR_OBJETIVO[objetivo])
+CONTEOS = ["n_sistemas_afectados", "n_infra_afectada"]
+
+
+def columnas_modelo(base, objetivo, quitar=(), solo=None):
+    """Devuelve (numericas, categoricas) para el objetivo indicado.
+    quitar: columnas que se sacan además (importancia por eliminación, H4).
+    solo:   si se da, únicamente esas columnas (modelo de la H1: ipm + departamento + tipo)."""
+    fuera = set(NO_MODELO) | set(OBJETIVOS.values()) | set(EXCLUIR_POR_OBJETIVO[objetivo]) | set(quitar)
     usadas = [c for c in base.columns if c not in fuera]
+    if solo is not None:
+        usadas = [c for c in usadas if c in solo]
     numericas = [c for c in usadas if pd.api.types.is_numeric_dtype(base[c])]
     categoricas = [c for c in usadas if c not in numericas]
     return numericas, categoricas
 
 
-def crear_preprocesador(base, objetivo, version="original"):
+def crear_preprocesador(base, objetivo, version="original", quitar=(), solo=None):
     """Arma el ColumnTransformer igual que en el notebook de clase (sección 4).
 
     version="original":     ordinales -> one-hot, como cualquier categoría.
     version="transformada": ordinales -> número 0,1,2... + indicador de "no se sabe".
     """
-    numericas, categoricas = columnas_modelo(base, objetivo)
+    numericas, categoricas = columnas_modelo(base, objetivo, quitar, solo)
 
     rama_numerica = Pipeline([
         ("imputar", SimpleImputer(strategy="median")),
@@ -114,7 +124,7 @@ def crear_preprocesador(base, objetivo, version="original"):
     if version == "original":
         ramas = [("num", rama_numerica, numericas),
                  ("cat", rama_categorica, categoricas)]
-    elif version == "transformada":
+    elif version in ("transformada", "transformada_completa"):
         ordinales = [c for c in categoricas if c in ESCALAS]
         resto = [c for c in categoricas if c not in ESCALAS]
         rama_ordinal = Pipeline([
@@ -125,8 +135,24 @@ def crear_preprocesador(base, objetivo, version="original"):
         ramas = [("num", rama_numerica, numericas),
                  ("ord", rama_ordinal, ordinales),
                  ("cat", rama_categorica, resto)]
+        if version == "transformada_completa":
+            conteos = [c for c in numericas if c in CONTEOS]
+            ipm = [c for c in numericas if c == "ipm"]
+            resto_num = [c for c in numericas if c not in CONTEOS and c != "ipm"]
+            rama_log = Pipeline([
+                ("imputar", SimpleImputer(strategy="median")),
+                ("logaritmo", FunctionTransformer(np.log1p, feature_names_out="one-to-one")),
+                ("escalar", StandardScaler()),
+            ])
+            rama_rangos = Pipeline([
+                ("imputar", SimpleImputer(strategy="median")),
+                ("rangos", KBinsDiscretizer(n_bins=3, strategy="quantile", encode="onehot-dense",
+                                            quantile_method="averaged_inverted_cdf")),
+            ])
+            ramas = [("num", rama_numerica, resto_num), ("log", rama_log, conteos),
+                     ("ipm_rangos", rama_rangos, ipm)] + ramas[1:]
     else:
-        raise ValueError("version debe ser 'original' o 'transformada'")
+        raise ValueError("version debe ser 'original', 'transformada' o 'transformada_completa'")
 
     return ColumnTransformer(ramas)
 

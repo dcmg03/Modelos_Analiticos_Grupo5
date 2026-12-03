@@ -4,11 +4,11 @@ Referencia rápida. El **criterio de aceptación** es la "nota mínima para apro
 
 | | Modelo | Hipótesis | Estado |
 |---|---|---|---|
-| **H1** | Regresión 1 | La pobreza, el departamento y el tipo de entidad explican la **vulnerabilidad digital** | Vigente |
-| **H2** | Clasificación | Con las respuestas de la encuesta se puede predecir el **nivel de afectación (5 clases)** | Vigente |
+| **H1** | Regresión 1 | La pobreza, el departamento y el tipo de entidad explican la **vulnerabilidad digital** | **No aceptada** (2-dic): ningún modelo supera a la lineal base; el IPM casi no aporta |
+| **H2** | Clasificación | Con las respuestas de la encuesta se puede predecir el **nivel de afectación (5 clases)** | **Aceptada** (2-dic): F1-macro 0,661 en la prueba y 0,583 sin bloque |
 | **H3** | Agrupamiento | Las entidades forman **grupos según el tipo de daño** | Reescrita el 29-nov |
-| **H4** | Regresión 2 | El **% de servicios afectados** depende más de la conectividad y la energía que de la pobreza | Confirmada (redacción ajustada 1-dic) |
-| **H5** | Regresión 1 y 2 | Las **variables transformadas** mejoran la regresión | Confirmada; umbral fijado (1-dic) |
+| **H4** | Regresión 2 | El **% de servicios afectados** depende más de la conectividad y la energía que de la pobreza | **Aceptada, con efecto débil** (2-dic) |
+| **H5** | Regresión 1 y 2 | Las **variables transformadas** mejoran la regresión | **No aceptada** (2-dic): la mayor mejora fue +0,005 de R² |
 | **H6** | Comparación | Las entidades **sin personal TIC** son las que más responden "no se sabe" | Aprobada |
 
 ---

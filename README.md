@@ -60,7 +60,7 @@ Modelos_Analiticos_Grupo5/
 │
 ├── notebooks/                 Un notebook por paso, numerados en orden
 ├── src/preparacion.py         Receta común de los modelos: variables, pipeline y validación cruzada
-├── models/                    Modelos entrenados (clasificacion_ganador.joblib)
+├── models/                    Modelos entrenados (clasificación y regresión)
 ├── reports/figures/           Gráficas para el documento y la sustentación
 ├── references/                Diccionario de columnas y material de apoyo
 ├── docs/BITACORA.md           Qué se decidió en cada paso y por qué
@@ -84,8 +84,8 @@ Modelos_Analiticos_Grupo5/
 | 8 | Dividir en entrenamiento y prueba (**80/20**, por grupos) + validación cruzada repetida (5 × 10) | `MA_06_Division_y_Pipeline` | ✅ |
 | 9 | Receta del pipeline (imputar y escalar dentro de cada pliegue), versión original y transformada | `MA_06_Division_y_Pipeline` | ✅ |
 | 10a | Clasificación (5 niveles): H2 aceptada, Random Forest F1-macro 0,661 en la prueba | `MA_07_Clasificacion` | ✅ |
-| 10b | Regresión: índice de vulnerabilidad y % de servicios afectados | `MA_08` | ⏳ siguiente |
-| 10c | Agrupamiento: tipos de daño | `MA_09` | |
+| 10b | Regresión: índice de vulnerabilidad y % de servicios afectados (H1 no aceptada, H4 aceptada con efecto débil, H5 no aceptada) | `MA_08_Regresion` | ✅ |
+| 10c | Agrupamiento: tipos de daño | `MA_09` | ⏳ siguiente |
 
 El detalle de cada decisión está en **[`docs/BITACORA.md`](docs/BITACORA.md)** y las hipótesis, en **[`docs/HIPOTESIS.md`](docs/HIPOTESIS.md)**.
 

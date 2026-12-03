@@ -305,3 +305,23 @@ La regresión lineal y el árbol de decisión son los del notebook de clase.
 **Variables que más pesan (permutación en la prueba):** riesgo para la continuidad (caída de 0,122), estado de los sistemas de información, energía estable, requiere ColCERT, departamento.
 
 Modelo guardado en `models/clasificacion_ganador.joblib`; simulacros en `reports/clasificacion_simulacros.csv`; figuras `reports/figures/clf_01` a `clf_04`.
+
+## Paso 10b · Regresión (`MA_08`) — H1 no aceptada, H4 aceptada con efecto débil, H5 no aceptada
+
+**Se agregó una tercera versión de variables** en `src/preparacion.py`: `transformada_completa` = escala ordinal + logaritmo en `n_sistemas_afectados` y `n_infra_afectada` + IPM por rangos (3 grupos con cortes aprendidos del entrenamiento). Las interacciones quedaron fuera porque agregan columnas y la regla de la H5 es comparar las mismas variables.
+
+**Objetivo 1 · índice de vulnerabilidad** (67 variables; búsqueda de parámetros con 50 simulacros): Random Forest transformada_completa R² 0,319 (original 0,317) · Ridge 0,284 (alpha 30) · Poisson 0,263 · árbol 0,186 · referencia −0,007.
+- **H1** (solo ipm + departamento + tipo): Ridge 0,244 · Poisson 0,247 · Random Forest 0,224 · árbol 0,212. Ninguno supera a la lineal por +0,05 → **no se acepta**. Como la H1 no definía "claramente", se usó la regla de la H5 (+0,05 y 8 de 10 repeticiones). Importancia por eliminación: quitar IPM pierde 0,001; tipo de entidad 0,159; departamento 0,131.
+
+**Objetivo 2 · % de servicios afectados** (69 variables): Random Forest transformada_completa R² 0,482 (original 0,477) · Ridge 0,448 (alpha 100) · árbol 0,281 · referencia −0,020.
+- **H4** (Random Forest, 50 simulacros): con departamento, quitar conectividad pierde 0,0032, energía −0,0006, IPM −0,0061; sin departamento, 0,0068 / 0,0047 / 0,0010. El criterio ("conectividad o energía > IPM") se cumple, pero con diferencias muy pequeñas → **se acepta con efecto débil**.
+
+**H5:** mayor diferencia entre la versión transformada y la original: +0,005 (servicios, Random Forest, transformada_completa; 8 de 10 repeticiones). En los demás casos entre −0,023 y +0,004. No se llega a +0,05 en ningún modelo de ningún objetivo → **no se acepta**.
+
+**Examen final (una vez, Random Forest transformada_completa en ambos):**
+- Índice: R² 0,258 · sin bloque 0,262 · MAE 0,60 (referencia 0,65).
+- Servicios: R² 0,426 · sin bloque 0,332 (136 entidades) · MAE 15,1 puntos (referencia 24,5).
+
+**Lo que más pesa (permutación en la prueba):** índice → tipo de entidad (0,199), departamento (0,059), % de "no se sabe" (0,042). Servicios → personal afectado (0,069), conectividad (0,034), departamento (0,032).
+
+Modelos en `models/regresion_*_ganador.joblib`; simulacros en `reports/regresion_simulacros.csv`; figuras `reports/figures/reg_01` a `reg_06`.
