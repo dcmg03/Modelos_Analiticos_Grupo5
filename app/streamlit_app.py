@@ -20,10 +20,28 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 from src import preparacion as prep  # noqa: E402
 
-st.set_page_config(page_title="Daño digital tras el terremoto", page_icon="🌐", layout="wide")
+st.set_page_config(page_title="Daño digital tras el terremoto", layout="wide")
+
+st.markdown("""
+<style>
+#MainMenu, footer, header [data-testid="stToolbar"], [data-testid="stDecoration"] {visibility: hidden; height: 0;}
+.block-container {padding-top: 2.2rem; max-width: 1100px;}
+h1, h2, h3 {font-weight: 600; letter-spacing: -0.01em;}
+h1 {font-size: 2.1rem; border-bottom: 1px solid #d8d2c2; padding-bottom: .5rem;}
+[data-testid="stSidebar"] {border-right: 1px solid #d8d2c2;}
+[data-testid="stSidebar"] h1 {font-size: 1.15rem; border: 0; line-height: 1.3;}
+[data-testid="stMetric"] {background: transparent; border-left: 3px solid #7a5c12; padding: .1rem 0 .1rem .8rem;}
+[data-testid="stMetricValue"] {font-size: 2rem;}
+[data-testid="stMetricLabel"] p {font-size: .85rem; color: #5d574a;}
+div[data-testid="stExpander"] {border: 1px solid #d8d2c2; border-radius: 2px; background: transparent;}
+.stButton > button {border-radius: 2px;}
+.nota {border-left: 3px solid #7a5c12; padding: .4rem 0 .4rem 1rem; margin: 1rem 0; font-size: 1.05rem;}
+.pie {color: #6b6455; font-size: .85rem;}
+</style>
+""", unsafe_allow_html=True)
 
 NIVELES = ["Sin afectación TIC", "Bajo", "Moderado", "Alto", "Crítico"]
-COLORES = ["#9ecae1", "#6baed6", "#fdae6b", "#fb6a4a", "#a50f15"]
+COLORES = ["#dcd6c7", "#c4b78f", "#a08b55", "#6e5a2e", "#2b2315"]
 GRUPOS = {
     1: ("No pudieron evaluar casi nada",
         "Sin conectividad y sin poder revisar sus sistemas ni su infraestructura. Casi todas son del bloque de respuestas "
@@ -68,7 +86,7 @@ def fila_tipica(objetivo):
 base = cargar_base()
 
 # ---------------------------------------------------------------- menú
-st.sidebar.title("🌐 Daño digital tras el terremoto")
+st.sidebar.title("Daño digital tras el terremoto")
 st.sidebar.caption("Grupo 5 · Modelos Analíticos · UPTC · Semestre II 2026")
 pagina = st.sidebar.radio("¿Qué quiere ver?", [
     "1. Inicio", "2. Cómo lo hicimos", "3. ¿Cómo quedaron las entidades?", "4. Tipos de daño",
@@ -87,10 +105,10 @@ if pagina.startswith("1"):
     c1.metric("Entidades analizadas", f"{len(base):,}".replace(",", "."))
     c2.metric("Departamentos", base.departamento.nunique())
     c3.metric("Hipótesis aceptadas (de 6)", "4", help="H2, H3 (con reservas), H4 (efecto débil) y H6")
-    st.info("**Lo más importante que encontramos:** la fragilidad digital depende del **tipo de entidad** y del "
-            "**departamento**, no de qué tan pobre sea el municipio. Y las entidades **sin personal técnico** son las que "
-            "menos saben cómo quedaron.")
-    st.caption("Use el menú de la izquierda. Cada pantalla muestra una sola idea.")
+    st.markdown('<div class="nota"><b>Lo más importante que encontramos.</b> La fragilidad digital depende del '
+                'tipo de entidad y del departamento, no de qué tan pobre sea el municipio. Y las entidades sin '
+                'personal técnico son las que menos saben cómo quedaron.</div>', unsafe_allow_html=True)
+    st.markdown('<p class="pie">Use el menú de la izquierda. Cada pantalla muestra una sola idea.</p>', unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- 2. Cómo lo hicimos
 elif pagina.startswith("2"):
@@ -137,7 +155,7 @@ elif pagina.startswith("3"):
         pct = d.nivel_afectacion.value_counts(normalize=True).reindex(NIVELES).fillna(0).mul(100).round(1).reset_index()
         pct.columns = ["Nivel", "% de entidades"]
         graf = alt.Chart(pct).mark_bar().encode(
-            x=alt.X("Nivel:N", sort=NIVELES, axis=alt.Axis(labelAngle=0)), y=alt.Y("% de entidades:Q"),
+            x=alt.X("Nivel:N", sort=NIVELES, axis=alt.Axis(labelAngle=0, labelLimit=200, labelFontSize=11)), y=alt.Y("% de entidades:Q"),
             color=alt.Color("Nivel:N", sort=NIVELES, scale=alt.Scale(domain=NIVELES, range=COLORES), legend=None),
             tooltip=["Nivel", "% de entidades"]).properties(height=340)
         st.altair_chart(graf, width="stretch")
@@ -207,11 +225,11 @@ elif pagina.startswith("5"):
         p = mod.predict_proba(predecir("clasificacion"))[0]
         probs = pd.Series(p, index=mod.classes_).reindex(NIVELES)
         nivel = probs.idxmax()
-        st.subheader(f"Nivel estimado: {nivel}")
+        st.markdown(f'<div class="nota">Nivel estimado: <b>{nivel}</b></div>', unsafe_allow_html=True)
         st.caption(f"Seguridad del modelo en esa respuesta: {probs.max()*100:.0f} %")
         df = probs.mul(100).round(1).reset_index(); df.columns = ["Nivel", "Probabilidad (%)"]
         st.altair_chart(alt.Chart(df).mark_bar().encode(
-            x=alt.X("Nivel:N", sort=NIVELES, axis=alt.Axis(labelAngle=0)), y="Probabilidad (%):Q",
+            x=alt.X("Nivel:N", sort=NIVELES, axis=alt.Axis(labelAngle=0, labelLimit=200, labelFontSize=11)), y="Probabilidad (%):Q",
             color=alt.Color("Nivel:N", scale=alt.Scale(domain=NIVELES, range=COLORES), legend=None)).properties(height=260),
             width="stretch")
         r1, r2 = st.columns(2)
@@ -230,12 +248,12 @@ else:
     st.header("¿Qué descubrimos?")
     st.write("Antes de entrenar escribimos seis hipótesis y cómo íbamos a decidir si se cumplían. Este fue el resultado.")
     tabla = pd.DataFrame([
-        ("H1", "La pobreza, el departamento y el tipo de entidad explican la vulnerabilidad", "❌ No", "El IPM casi no aporta; pesa el tipo de entidad"),
-        ("H2", "Se puede predecir el nivel de afectación (5 niveles)", "✅ Sí", "F1-macro 0,66 (0,57 con solo reales)"),
-        ("H3", "Las entidades forman grupos según el tipo de daño", "🟡 Con reservas", "Silueta 0,28; sin el bloque, 0,13"),
-        ("H4", "La conectividad y la energía pesan más que la pobreza en los servicios afectados", "✅ Sí, débil", "Diferencias pequeñas"),
-        ("H5", "Transformar las variables mejora la regresión", "❌ No", "La mejor mejora fue +0,005"),
-        ("H6", "Sin personal TIC, más respuestas 'no se sabe'", "✅ Sí", "Se mantiene sin el bloque de Risaralda")],
+        ("H1", "La pobreza, el departamento y el tipo de entidad explican la vulnerabilidad", "No se cumplió", "El IPM casi no aporta; pesa el tipo de entidad"),
+        ("H2", "Se puede predecir el nivel de afectación (5 niveles)", "Se cumplió", "F1-macro 0,66 (0,57 con solo reales)"),
+        ("H3", "Las entidades forman grupos según el tipo de daño", "Con reservas", "Silueta 0,28; sin el bloque, 0,13"),
+        ("H4", "La conectividad y la energía pesan más que la pobreza en los servicios afectados", "Se cumplió, efecto débil", "Diferencias pequeñas"),
+        ("H5", "Transformar las variables mejora la regresión", "No se cumplió", "La mejor mejora fue +0,005"),
+        ("H6", "Sin personal TIC, más respuestas 'no se sabe'", "Se cumplió", "Se mantiene sin el bloque de Risaralda")],
         columns=["", "Hipótesis", "¿Se cumplió?", "En una frase"])
     st.dataframe(tabla, hide_index=True, width="stretch")
     ver = st.selectbox("Ver una gráfica", ["Qué pesa más en la clasificación", "Qué pesa más en la regresión",
