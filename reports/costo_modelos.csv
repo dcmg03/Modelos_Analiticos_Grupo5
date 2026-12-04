@@ -1,0 +1,6 @@
+objetivo,modelo,desempeño (simulacros),entrenar (s),predecir 201 (ms),tamaño (KB)
+Nivel de afectación (F1-macro),Regresión logística,0.655,0.06581502099993486,16.4947809998921,27.447265625
+Nivel de afectación (F1-macro),Árbol de decisión,0.612,0.04320287299992742,14.873796000074435,38.96484375
+Nivel de afectación (F1-macro),Random Forest,0.712,0.5529035439999461,66.35420399993563,4678.6279296875
+% de servicios afectados (R²),Regresión lineal (Ridge),0.448,0.031478039999910834,11.911523999970086,19.517578125
+% de servicios afectados (R²),Random Forest,0.482,0.30451150599992616,82.42536999978256,2542.4716796875

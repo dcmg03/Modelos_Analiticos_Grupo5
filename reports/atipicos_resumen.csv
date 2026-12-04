@@ -1,0 +1,8 @@
+variable,rol,mínimo,mediana,máximo,límite_inf_IQR,límite_sup_IQR,atípicos_IQR,% IQR,atípicos_Z>3,% Z
+ipm,predictora,11.5,33.3,90.6,-6.849999999999998,67.94999999999999,106,10.6,5,0.5
+n_sistemas_afectados,predictora,0.0,0.0,8.0,-1.5,2.5,107,10.7,18,1.8
+n_infra_afectada,predictora,0.0,1.0,13.0,-0.5,3.5,127,12.7,23,2.3
+pct_no_determinado,predictora,0.0,26.9,88.5,-80.89999999999999,165.5,0,0.0,0,0.0
+duracion_min,solo calidad,0.0,12.3,5215.7,-21.887500000000003,50.41250000000001,101,10.1,6,0.6
+indice_vulnerabilidad,objetivo,0.0,2.0,5.0,-0.5,3.5,83,8.3,0,0.0
+pct_servicios_afectados,objetivo,0.0,0.0,100.0,-49.949999999999996,83.25,95,9.6,0,0.0

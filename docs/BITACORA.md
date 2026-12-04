@@ -351,3 +351,18 @@ Salidas: `reports/agrupamiento_asignacion.csv`, `reports/figures/agr_01` a `agr_
 - Conclusión: las sintéticas no inflaron la prueba de regresión ni el agrupamiento; en clasificación el resultado baja con solo reales pero sigue sobre la meta de la H2 por poco.
 
 Figura `reports/figures/h6_01_personal_no_se_sabe.png`.
+
+## Paso 12 · Revisión de calidad, selección de variables y costo (`MA_11`)
+
+Se pidió en clase justificar cuatro decisiones. No se cambió ningún modelo final; las pruebas usan las 801 entidades de entrenamiento y los mismos 50 simulacros.
+
+**Faltantes.** Regla del docente: menos de 20 % media o mediana, 20 a 40 % MICE, más de 40 % evaluar eliminar. Ninguna columna que entra a un modelo pasa de 0,5 % de vacíos (35 columnas con algún vacío, máximo 1,5 % en `pct_servicios_afectados`, que es objetivo). La única con más de 40 % es `tipo_bloque` (68 %), que es una marca de control y no entra a modelos. "No se sabe" y "Pendiente" son respuestas, no vacíos, y se conservan como categoría (base de la H6). `estado_infra` (51 % "Pendiente") se probó con y sin: F1-macro 0,712 contra 0,711. MICE contra mediana: 0,712 contra 0,712 y 1,5 veces más lento. **Se mantiene la mediana.**
+
+**Atípicos.** IQR marca 10,6 % en `ipm`, 10,7 % en `n_sistemas_afectados`, 12,7 % en `n_infra_afectada` y 0 % en `pct_no_determinado`; con puntaje Z, de 0 a 2,3 %. Los IPM altos son 15 municipios del Chocó; los conteos altos son entidades muy golpeadas (solo 13 % en Crítico). `duracion_min` tiene valores imposibles (2 con más de 24 horas, 3 con 0 minutos) pero no entra a ningún modelo. Recortar con IQR: logística 0,655 a 0,656; Random Forest 0,712 a 0,712. **No se tratan.**
+
+**Selección de variables.** `SelectKBest` empeora: Random Forest de clasificación 0,472 con 10 variables, 0,540 con 20, 0,640 con 40, 0,699 con 80 y 0,712 con las 159; servicios afectados R² 0,296 con 10, 0,344 con 20, 0,403 con 40 y 0,470 con las 126. La regla de correlación de 0,35 deja 10 variables, casi todas huellas del bloque de Risaralda; fuera del bloque, ninguna llega a 0,35. **Se mantienen todas las preguntas sin fuga y la importancia por permutación.**
+
+**Costo** (clasificación): logística 0,07 s, 27 KB, F1-macro 0,655; árbol 0,04 s, 39 KB, 0,612; Random Forest 0,55 s, 4.679 KB, 0,712. El Random Forest es 8,4 veces más lento y 170 veces más pesado que la logística y rinde 0,057 más (gana en 47 de 50 rondas). Servicios afectados: Ridge 0,03 s, 20 KB, R² 0,448; Random Forest 0,31 s, 2.542 KB, 0,482. **Se mantiene el Random Forest; con límites de cómputo, la logística o Ridge.**
+
+Salidas: `reports/atipicos_resumen.csv`, `reports/costo_modelos.csv`, `reports/seleccion_variables_*.csv`, figuras `atip_01` y `costo_01`. En `src/preparacion.py` se agregó `RecortarAtipicos`, usado solo en esta prueba de sensibilidad.
+

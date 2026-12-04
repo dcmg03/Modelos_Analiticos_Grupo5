@@ -20,6 +20,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import StratifiedGroupKFold, GroupKFold
@@ -155,6 +156,33 @@ def crear_preprocesador(base, objetivo, version="original", quitar=(), solo=None
         raise ValueError("version debe ser 'original', 'transformada' o 'transformada_completa'")
 
     return ColumnTransformer(ramas)
+
+
+class RecortarAtipicos(BaseEstimator, TransformerMixin):
+    """Prueba de sensibilidad de MA_11 (NO es parte de los modelos finales).
+
+    Aprende, solo con el entrenamiento, los límites del criterio IQR de cada columna
+    (Q1 - k*IQR y Q3 + k*IQR) y recorta los valores que se pasen de esos límites.
+    Solo se aplica a las columnas continuas o de conteo que se le indiquen; las
+    columnas 0/1 no se tocan (con ellas el IQR sería 0 y recortaría todos los 1)."""
+
+    def __init__(self, columnas, k=1.5):
+        self.columnas = columnas
+        self.k = k
+
+    def fit(self, X, y=None):
+        q1 = X[self.columnas].quantile(0.25)
+        q3 = X[self.columnas].quantile(0.75)
+        iqr = q3 - q1
+        self.inferior_ = q1 - self.k * iqr
+        self.superior_ = q3 + self.k * iqr
+        return self
+
+    def transform(self, X):
+        X = X.copy()
+        for c in self.columnas:
+            X[c] = X[c].clip(self.inferior_[c], self.superior_[c])
+        return X
 
 
 # ---------------------------------------------------------------------------

@@ -113,7 +113,7 @@ if pagina.startswith("1"):
 # ---------------------------------------------------------------- 2. Cómo lo hicimos
 elif pagina.startswith("2"):
     st.header("Cómo lo hicimos")
-    a, b, c = st.tabs(["1 · Los datos", "2 · Cómo evaluamos", "3 · Los modelos"])
+    a, b, c, d = st.tabs(["1 · Los datos", "2 · Cómo evaluamos", "3 · Los modelos", "4 · Revisiones y costo"])
     with a:
         c1, c2, c3 = st.columns(3)
         c1.metric("Respuestas de la encuesta", "409")
@@ -135,6 +135,22 @@ elif pagina.startswith("2"):
             ("Tipos de daño", "Agrupamiento", "K-means (5 grupos)", "H3"),
             ("Personal TIC y respuestas «no se sabe»", "Prueba estadística", "Kruskal-Wallis", "H6")],
             columns=["Pregunta", "Tarea", "Modelo", "Hipótesis"]), hide_index=True, width="stretch")
+    with d:
+        st.write("Cuatro revisiones que hicimos para comprobar que las decisiones se sostienen (notebook `MA_11`).")
+        st.dataframe(pd.DataFrame([
+            ("Datos faltantes", "Ninguna columna de modelo pasa de 0,5 % de vacíos. «No se sabe» es una respuesta, no un vacío",
+             "Mediana y moda. MICE da el mismo resultado y tarda 1,5 veces más"),
+            ("Valores atípicos", "Cerca de 10 % por IQR y menos de 2,5 % por puntaje Z. Son municipios del Chocó y entidades muy golpeadas, no errores",
+             "No se tocan. Recortarlos no cambia el resultado (0,712 contra 0,712)"),
+            ("Selección de variables", "Con solo 10 variables el acierto cae de 0,71 a 0,47. Las más correlacionadas son huellas del bloque de Risaralda",
+             "Se usan todas las preguntas sin fuga y se mide su peso después"),
+            ("Costo", "El Random Forest es 8 veces más lento y 170 veces más pesado que la logística, pero acierta 0,057 más",
+             "Se mantiene: entrena en medio segundo y pesa 4,7 MB")],
+            columns=["Revisión", "Qué encontramos", "Decisión"]), hide_index=True, width="stretch")
+        costo = pd.read_csv(RAIZ / "reports" / "costo_modelos.csv")
+        costo = costo[costo.objetivo.str.startswith("Nivel")][["modelo", "desempeño (simulacros)", "entrenar (s)", "tamaño (KB)"]]
+        costo.columns = ["Modelo de clasificación", "Acierto (F1-macro)", "Entrenar (s)", "Tamaño (KB)"]
+        st.dataframe(costo.round({"Entrenar (s)": 2, "Tamaño (KB)": 0}), hide_index=True, width="stretch")
 
 # ---------------------------------------------------------------- 3. Cómo quedaron
 elif pagina.startswith("3"):
