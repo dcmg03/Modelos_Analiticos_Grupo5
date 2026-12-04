@@ -136,6 +136,7 @@ Una aplicación pensada para quien no es estadístico: una idea por pantalla, co
 | Pantalla | Qué muestra |
 |---|---|
 | Inicio | Qué se hizo y el hallazgo principal |
+| Cómo lo hicimos | Datos, evaluación y modelos en tres pestañas |
 | ¿Cómo quedaron las entidades? | Nivel de afectación por departamento y tipo de entidad, con o sin el bloque de Risaralda |
 | Tipos de daño | Los 5 grupos de `MA_09`, con ejemplos reales |
 | Simulador | Estima el nivel de afectación, el % de servicios afectados y el índice de vulnerabilidad (usa los modelos guardados en `models/`) |

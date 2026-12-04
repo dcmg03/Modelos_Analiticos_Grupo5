@@ -71,8 +71,8 @@ base = cargar_base()
 st.sidebar.title("🌐 Daño digital tras el terremoto")
 st.sidebar.caption("Grupo 5 · Modelos Analíticos · UPTC · Semestre II 2026")
 pagina = st.sidebar.radio("¿Qué quiere ver?", [
-    "1. Inicio", "2. ¿Cómo quedaron las entidades?", "3. Tipos de daño",
-    "4. Simulador", "5. ¿Qué descubrimos?"], label_visibility="collapsed")
+    "1. Inicio", "2. Cómo lo hicimos", "3. ¿Cómo quedaron las entidades?", "4. Tipos de daño",
+    "5. Simulador", "6. ¿Qué descubrimos?"], label_visibility="collapsed")
 st.sidebar.divider()
 st.sidebar.caption("Datos: encuesta del MinTIC (2026) e IPM del DANE (2018). "
                    "Incluye 600 entidades sintéticas con fines académicos.")
@@ -92,8 +92,34 @@ if pagina.startswith("1"):
             "menos saben cómo quedaron.")
     st.caption("Use el menú de la izquierda. Cada pantalla muestra una sola idea.")
 
-# ---------------------------------------------------------------- 2. Cómo quedaron
+# ---------------------------------------------------------------- 2. Cómo lo hicimos
 elif pagina.startswith("2"):
+    st.header("Cómo lo hicimos")
+    a, b, c = st.tabs(["1 · Los datos", "2 · Cómo evaluamos", "3 · Los modelos"])
+    with a:
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Respuestas de la encuesta", "409")
+        c2.metric("Entidades sintéticas", "600")
+        c3.metric("Total analizado", "1.002", help="Tras la limpieza y el cruce con el IPM del DANE")
+        st.write("Sumamos 600 entidades ficticias, solo para el ejercicio académico. Además, **319 entidades de Risaralda "
+                 "respondieron casi igual**: las marcamos y mostramos todo también sin ellas.")
+    with b:
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Para aprender", "801")
+        c2.metric("Examen final", "201")
+        c3.metric("Simulacros", "50")
+        st.write("Escogemos el modelo con 50 simulacros dentro de las 801 y el examen final se presenta **una sola vez**. "
+                 "Las copias del bloque nunca quedan a los dos lados.")
+    with c:
+        st.dataframe(pd.DataFrame([
+            ("Nivel de afectación (5 niveles)", "Clasificación", "Random Forest", "H2"),
+            ("Vulnerabilidad previa y % de servicios afectados", "Regresión", "Random Forest, Ridge, Poisson", "H1, H4, H5"),
+            ("Tipos de daño", "Agrupamiento", "K-means (5 grupos)", "H3"),
+            ("Personal TIC y respuestas «no se sabe»", "Prueba estadística", "Kruskal-Wallis", "H6")],
+            columns=["Pregunta", "Tarea", "Modelo", "Hipótesis"]), hide_index=True, width="stretch")
+
+# ---------------------------------------------------------------- 3. Cómo quedaron
+elif pagina.startswith("3"):
     st.header("¿Cómo quedaron las entidades?")
     st.write("Elija un grupo de entidades y vea cómo se reparte su nivel de afectación.")
     c1, c2, c3 = st.columns(3)
@@ -123,7 +149,7 @@ elif pagina.startswith("2"):
                                           "tipo_entidad_g": "Tipo", "nivel_afectacion": "Nivel"}), hide_index=True)
 
 # ---------------------------------------------------------------- 3. Tipos de daño
-elif pagina.startswith("3"):
+elif pagina.startswith("4"):
     st.header("Tipos de daño")
     st.write("Dejamos que el modelo juntara solo a las entidades que se parecen en **qué se les dañó**. Salieron cinco grupos.")
     g = st.radio("Grupo", list(GRUPOS), format_func=lambda k: f"{k}. {GRUPOS[k][0]}", horizontal=False)
@@ -142,7 +168,7 @@ elif pagina.startswith("3"):
                "Son familias útiles para pensar la ayuda, no categorías perfectas.")
 
 # ---------------------------------------------------------------- 4. Simulador
-elif pagina.startswith("4"):
+elif pagina.startswith("5"):
     st.header("Simulador")
     st.write("Cuente cómo quedó una entidad y el modelo estima su nivel de afectación. "
              "Las demás preguntas de la encuesta se rellenan con la respuesta más común.")
