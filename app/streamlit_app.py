@@ -1,12 +1,13 @@
 """Aplicación del Grupo 5 · Modelos Analíticos (UPTC).
 
-Una idea por pantalla, para quien no es estadístico. El detalle técnico está en los
-notebooks (MA_00 a MA_10) y en docs/BITACORA.md.
+Sigue el orden de la sustentación: una idea por pantalla, con palabras clave. El detalle técnico está
+en los notebooks (MA_00 a MA_11) y en docs/BITACORA.md.
 
 Cómo correrla (desde la carpeta raíz del repositorio):
     pip install -r requirements.txt
     streamlit run app/streamlit_app.py
 """
+import json
 import sys
 from pathlib import Path
 
@@ -20,12 +21,14 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 from src import preparacion as prep  # noqa: E402
 
+FIG = RAIZ / "reports" / "figures"
+
 st.set_page_config(page_title="Daño digital tras el terremoto", layout="wide")
 
 st.markdown("""
 <style>
 #MainMenu, footer, header [data-testid="stToolbar"], [data-testid="stDecoration"] {visibility: hidden; height: 0;}
-.block-container {padding-top: 2.2rem; max-width: 1100px;}
+.block-container {padding-top: 2.2rem; max-width: 1180px;}
 h1, h2, h3 {font-weight: 600; letter-spacing: -0.01em;}
 h1 {font-size: 2.1rem; border-bottom: 1px solid #d8d2c2; padding-bottom: .5rem;}
 [data-testid="stSidebar"] {border-right: 1px solid #d8d2c2;}
@@ -33,28 +36,32 @@ h1 {font-size: 2.1rem; border-bottom: 1px solid #d8d2c2; padding-bottom: .5rem;}
 [data-testid="stMetric"] {background: transparent; border-left: 3px solid #7a5c12; padding: .1rem 0 .1rem .8rem;}
 [data-testid="stMetricValue"] {font-size: 2rem;}
 [data-testid="stMetricLabel"] p {font-size: .85rem; color: #5d574a;}
-div[data-testid="stExpander"] {border: 1px solid #d8d2c2; border-radius: 2px; background: transparent;}
 .stButton > button {border-radius: 2px;}
 .nota {border-left: 3px solid #7a5c12; padding: .4rem 0 .4rem 1rem; margin: 1rem 0; font-size: 1.05rem;}
 .pie {color: #6b6455; font-size: .85rem;}
+.etq {font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #6b6455;}
+.cab {display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; margin-bottom: .6rem;}
+.cab .q {font-size: 1.75rem; font-weight: 600; line-height: 1.2;}
+.pill {padding: .25rem .8rem; border-radius: 99px; font-size: .9rem; font-weight: 600; white-space: nowrap; margin-top: .3rem;}
+.meta {border: 1px solid #d8d2c2; border-left: 4px solid #7a5c12; background: #f4e7bd55; padding: .7rem 1rem; margin: .4rem 0 1rem;}
+.tarj {border: 1px solid #d8d2c2; background: #fff; padding: .9rem 1rem; height: 100%;}
+.tarj .t {font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #6b6455; margin-bottom: .35rem;}
+.tarj .v {font-size: 1.1rem; font-weight: 600;}
+.tarj .s {font-size: .85rem; color: #6b6455; margin-top: .4rem;}
+.chip {display: inline-block; border: 1px solid #d8d2c2; background: #fff; padding: .15rem .6rem; border-radius: 3px;
+       margin: 0 .35rem .35rem 0; font-size: .88rem;}
+.chip.mejor {background: #7a5c12; border-color: #7a5c12; color: #fff;}
+.cif {border-left: 3px solid #7a5c12; padding: .35rem .8rem; height: 100%;}
+.cif.mejor {background: #f4e7bd;}
+.cif .n {font-size: 2rem; line-height: 1.1;}
+.cif .l {font-size: .85rem; color: #5d574a;}
+.flujo svg .fl {animation: flm 1.1s linear infinite;}
+@keyframes flm {to {stroke-dashoffset: -24;}}
 </style>
 """, unsafe_allow_html=True)
 
 NIVELES = ["Sin afectación TIC", "Bajo", "Moderado", "Alto", "Crítico"]
-COLORES = ["#dcd6c7", "#c4b78f", "#a08b55", "#6e5a2e", "#2b2315"]
-GRUPOS = {
-    1: ("No pudieron evaluar casi nada",
-        "Sin conectividad y sin poder revisar sus sistemas ni su infraestructura. Casi todas son del bloque de respuestas "
-        "repetidas de Risaralda. **No es un tipo de daño: es falta de información.**"),
-    2: ("Daño leve o parcial",
-        "Casi no tienen servicios afectados y una tercera parte quedó sin afectación TIC."),
-    3: ("Servicios afectados con energía inestable",
-        "Varios servicios caídos (en promedio 5 de 7), con energía inestable en 6 de cada 10."),
-    4: ("Sistemas de información afectados",
-        "Varios sistemas afectados (en promedio 4,6), con energía inestable en 6 de cada 10."),
-    5: ("Infraestructura física afectada",
-        "Mucha infraestructura dañada (en promedio 5,6 elementos); 6 de cada 10 con daño parcial o pérdida total."),
-}
+TONOS = {"ok": ("#dbe9dd", "#1d5a2c"), "no": ("#f3dcd6", "#8a2f1c"), "mid": ("#f4e7bd", "#6b4e08")}
 
 
 # ---------------------------------------------------------------- datos y modelos
@@ -83,265 +90,332 @@ def fila_tipica(objetivo):
     return pd.DataFrame([fila])
 
 
+@st.cache_data
+def cargar_centros():
+    """Centros de los 5 grupos de K-means (variables ya estandarizadas), guardados al terminar MA_09."""
+    return json.loads((RAIZ / "models" / "agrupamiento_centros.json").read_text(encoding="utf-8"))
+
+
 base = cargar_base()
 
-# ---------------------------------------------------------------- menú
+
+# ---------------------------------------------------------------- piezas de pantalla
+def cabecera(etiqueta, pregunta, veredicto, tono):
+    fondo, texto = TONOS[tono]
+    st.markdown(
+        f'<div class="cab"><div><div class="etq">{etiqueta}</div><div class="q">{pregunta}</div></div>'
+        f'<div class="pill" style="background:{fondo};color:{texto}">{veredicto}</div></div>', unsafe_allow_html=True)
+
+
+def meta(texto):
+    st.markdown(f'<div class="meta"><div class="etq">Meta, escrita antes de entrenar</div>{texto}</div>',
+                unsafe_allow_html=True)
+
+
+def tarjetas(predice, predice_nota, variables, vars_nota, modelos, mod_nota="★ el de mejor nota", titulo="Qué predice"):
+    """Tres tarjetas: qué se predice, con qué variables y con qué modelos (el mejor, resaltado)."""
+    c1, c2, c3 = st.columns(3)
+    c1.markdown(f'<div class="tarj"><div class="t">{titulo}</div><div class="v">{predice}</div>'
+                f'<div class="s">{predice_nota}</div></div>', unsafe_allow_html=True)
+    chips_v = "".join(f'<span class="chip">{v}</span>' for v in variables)
+    c2.markdown(f'<div class="tarj"><div class="t">Variables</div>{chips_v}<div class="s">{vars_nota}</div></div>',
+                unsafe_allow_html=True)
+    chips_m = "".join(f'<span class="chip mejor">★ {m[:-1]}</span>' if m.endswith("*") else f'<span class="chip">{m}</span>'
+                      for m in modelos)
+    c3.markdown(f'<div class="tarj"><div class="t">Modelos</div>{chips_m}<div class="s">{mod_nota}</div></div>',
+                unsafe_allow_html=True)
+
+
+def cifras(lista):
+    """Cifras clave. Cada una es (valor, explicación, es_la_del_mejor_modelo)."""
+    st.write("")
+    cols = st.columns(len(lista))
+    for col, (valor, texto, mejor) in zip(cols, lista):
+        col.markdown(f'<div class="cif{" mejor" if mejor else ""}"><div class="n">{valor}</div>'
+                     f'<div class="l">{"★ " if mejor else ""}{texto}</div></div>', unsafe_allow_html=True)
+    st.write("")
+
+
+# ---------------------------------------------------------------- menú (sigue el orden de la sustentación)
+PAGINAS = ["1. Inicio", "2. Los datos", "3. Cómo lo hicimos", "4. Regresión · H1, H4, H5", "5. Clasificación · H2",
+           "6. Agrupamiento · H3", "7. Personal técnico · H6", "8. Revisiones y costo",
+           "9. Conclusiones y trabajo futuro", "10. Simulador"]
 st.sidebar.title("Daño digital tras el terremoto")
 st.sidebar.caption("Grupo 5 · Modelos Analíticos · UPTC · Semestre II 2026")
-pagina = st.sidebar.radio("¿Qué quiere ver?", [
-    "1. Inicio", "2. Cómo lo hicimos", "3. ¿Cómo quedaron las entidades?", "4. Tipos de daño",
-    "5. Simulador", "6. ¿Qué descubrimos?"], label_visibility="collapsed")
+pagina = st.sidebar.radio("¿Qué quiere ver?", PAGINAS, label_visibility="collapsed")
 st.sidebar.divider()
 st.sidebar.caption("Datos: encuesta del MinTIC (2026) e IPM del DANE (2018). "
                    "Incluye 600 entidades sintéticas con fines académicos.")
+num = int(pagina.split(".")[0])
 
 # ---------------------------------------------------------------- 1. Inicio
-# Guía por hipótesis (pantalla 6). Los números salen de MA_07 a MA_11.
-N = None
-HIP = {
-    "H1": dict(pregunta="¿La pobreza explica la vulnerabilidad previa?", veredicto="No se cumplió",
-               cifras=[("Mejor R²", "0,247"), ("Lineal (base)", "0,244"), ("R² perdido al quitar el IPM", "0,001")],
-               medida="R² (50 simulacros)", figura="reg_06_importancia.png",
-               modelos=[("Referencia", "Siempre el promedio", "-0,007", 0.0),
-                        ("Regresión lineal (Ridge)", "Base a vencer; solo IPM, departamento y tipo de entidad", "0,244", 0.244),
-                        ("Regresión de Poisson", "Igual, pero hecha para conteos de 0 a 5", "0,247", 0.247),
-                        ("Árbol de decisión", "Preguntas en cadena, profundidad 2 a 5", "0,212", 0.212),
-                        ("Random Forest", "200 árboles que se promedian", "0,224", 0.224)],
-               regla="Había que superar a la lineal por +0,05 de R² y en 8 de 10 repeticiones. Ninguno lo logró.",),
-    "H2": dict(pregunta="¿Se puede predecir el nivel de afectación (5 niveles)?", veredicto="Se cumplió",
-               cifras=[("Simulacros", "0,712"), ("Examen final", "0,661"), ("Solo reales", "0,571")],
-               medida="F1-macro (50 simulacros)", figura="clf_03_importancia.png",
-               modelos=[("Referencia", "Siempre la clase más común", "0,111", 0.111),
-                        ("Regresión logística", "Variables transformadas, freno C = 0,1", "0,655", 0.655),
-                        ("Árbol de decisión", "Profundidad 8", "0,612", 0.612),
-                        ("Random Forest", "200 árboles, profundidad 10, 30 % de variables por árbol", "0,712", 0.712)],
-               regla="Meta: F1-macro de 0,55 o más (0,50 sin el bloque de Risaralda). Costo: el Random Forest entrena en 0,55 s y pesa 4,7 MB; la logística, 0,07 s y 27 KB.",),
-    "H3": dict(pregunta="¿Las entidades forman grupos según el tipo de daño?", veredicto="Con reservas",
-               cifras=[("Silueta", "0,278"), ("Sin el bloque", "0,13"), ("Estabilidad (ARI)", "0,79 a 0,96")],
-               medida="Silueta", figura="agr_03_grupos_perfil.png",
-               modelos=[("K-means, 5 grupos", "8 variables de estado, estandarizadas", "0,278", 0.278),
-                        ("Ward (jerárquico)", "Comparación; coincide con K-means en 0,75", "0,248", 0.248),
-                        ("K-means sin «personal afectado»", "Prueba de la variable más pesada", "0,255", 0.255)],
-               regla="Se escogió el menor número de grupos (de 3 a 8) cuya silueta quedaba a menos de 0,01 de la mejor.",),
-    "H4": dict(pregunta="¿Conectividad y energía pesan más que la pobreza en los servicios afectados?", veredicto="Se cumplió, efecto débil",
-               cifras=[("R² simulacros", "0,477"), ("R² examen", "0,426"), ("Pérdida sin conectividad", "0,007")],
-               medida="R² (50 simulacros)", figura="reg_06_importancia.png",
-               modelos=[("Referencia", "Siempre el promedio", "-0,020", 0.0),
-                        ("Regresión lineal (Ridge)", "Freno alpha = 100", "0,448", 0.448),
-                        ("Árbol de decisión", "Profundidad 3", "0,281", 0.281),
-                        ("Random Forest", "El usado para medir qué pesa, quitando una variable a la vez", "0,477", 0.477)],
-               regla="Se quita una variable y se mira cuánto R² se pierde. Quitar el IPM pierde 0,001; quitar la conectividad, 0,007.",),
-    "H5": dict(pregunta="¿Transformar las variables mejora la regresión?", veredicto="No se cumplió",
-               cifras=[("Mejor mejora", "+0,005"), ("Umbral", "+0,05"), ("Repeticiones ganadas", "8 de 10")],
-               medida="R² original → transformada", figura="reg_06_importancia.png",
-               modelos=[("Regresión lineal (Ridge)", "Con variables transformadas", "0,448 → 0,444", N),
-                        ("Árbol de decisión", "Con variables transformadas", "0,281 → 0,278", N),
-                        ("Random Forest", "Con variables transformadas (el mejor caso)", "0,477 → 0,482", N)],
-               regla="Se aceptaba si el R² subía 0,05, ganaba en 8 de 10 repeticiones y se mantenía sin el bloque. Las tres a la vez.",),
-    "H6": dict(pregunta="¿Sin personal TIC hay más respuestas «no se sabe»?", veredicto="Se cumplió",
-               cifras=[("Sin personal TIC", "73,1 %"), ("Insuficiente o parcial", "15,4 %"), ("Suficiente", "11,5 %")],
-               medida="Resultado", figura="h6_01_personal_no_se_sabe.png",
-               modelos=[("Kruskal-Wallis", "Compara los tres grupos de personal TIC", "p < 0,001", N),
-                        ("Mann-Whitney", "Compara los grupos de a dos", "p < 0,001", N),
-                        ("Delta de Cliff", "Tamaño del efecto", "0,76 con todas; 0,39 sin el bloque", N)],
-               regla="No es un modelo de predicción sino una prueba estadística, repetida en cuatro versiones de los datos.",),
-}
-
-if pagina.startswith("1"):
-    st.title("¿Qué se dañó, y a quién ayudar primero?")
+if num == 1:
+    st.caption("SISMO DEL 10 DE AGOSTO DE 2026 · MAGNITUD 7,4 · 5 DEPARTAMENTOS · 1.002 ENTIDADES PÚBLICAS")
+    st.title("¿Qué se dañó y a quién ayudar primero?")
     st.write("El 10 de agosto de 2026 un terremoto de magnitud 7,4 afectó a entidades públicas de cinco departamentos. "
              "El MinTIC les preguntó cómo quedaron. Con esas respuestas construimos modelos para entender **qué se dañó** "
              "y **qué tan frágiles eran**.")
     c1, c2, c3 = st.columns(3)
     c1.metric("Entidades analizadas", f"{len(base):,}".replace(",", "."))
     c2.metric("Departamentos", base.departamento.nunique())
-    c3.metric("Hipótesis aceptadas (de 6)", "4", help="H2, H3 (con reservas), H4 (efecto débil) y H6")
+    c3.metric("Hipótesis aceptadas (de 6)", "4", help="H2, H3 (poco firme), H4 (efecto débil) y H6")
     st.markdown('<div class="nota"><b>Lo más importante que encontramos.</b> La fragilidad digital depende del '
                 'tipo de entidad y del departamento, no de qué tan pobre sea el municipio. Y las entidades sin '
                 'personal técnico son las que menos saben cómo quedaron.</div>', unsafe_allow_html=True)
-    st.markdown('<p class="pie">Use el menú de la izquierda. Cada pantalla muestra una sola idea.</p>', unsafe_allow_html=True)
+    st.markdown('<p class="pie">Use el menú de la izquierda: sigue el orden de la sustentación.</p>', unsafe_allow_html=True)
 
-# ---------------------------------------------------------------- 2. Cómo lo hicimos
-elif pagina.startswith("2"):
+# ---------------------------------------------------------------- 2. Los datos
+elif num == 2:
+    st.header("Los datos")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Respuestas reales", "402")
+    c2.metric("Sintéticas", "600")
+    c3.metric("Bloque de Risaralda (dentro del total)", "319")
+    c4.metric("Total", "1.002")
+    st.write("Sumamos 600 entidades ficticias, solo para el ejercicio académico. Aparte, dentro de esas 1.002 hay un "
+             "**bloque de 319 entidades de Risaralda que respondieron casi igual**: 133 son reales y 186 son sintéticas. "
+             "No son entidades adicionales: ya están contadas en el total. Las marcamos y mostramos todo también sin ellas.")
+    st.subheader("Cómo se armaron las 600 entidades sintéticas")
+    st.write("Con solo 409 respuestas los modelos aprendían poco, así que agregamos 600 entidades ficticias, "
+             "solo para el ejercicio académico.")
+    a, b, c = st.columns(3)
+    a.markdown('<div class="tarj"><div class="t">Cómo se crearon</div>'
+               '<span class="chip">CART secuencial</span><span class="chip">synthpop</span>'
+               '<span class="chip">pregunta por pregunta</span></div>', unsafe_allow_html=True)
+    b.markdown('<div class="tarj"><div class="t">Qué protecciones usamos</div>'
+               '<span class="chip">Sin copias exactas</span><span class="chip">Nombres únicos por municipio</span>'
+               '<span class="chip">Municipio real</span><span class="chip">Risaralda 41,6 %</span></div>',
+               unsafe_allow_html=True)
+    c.markdown('<div class="tarj"><div class="t">Cómo comprobamos que sirven</div>'
+               '<b>Respuestas parecidas</b><br>Reales vs. sintéticas → <b>diferencia 0,03</b>'
+               '<div class="s">0 = idénticas · 1 = opuestas</div><br>'
+               '<b>Enseñan lo mismo</b><br>Entrena con sintéticas → prueba en reales: <b>0,566</b><br>'
+               'Entrena con reales → prueba en reales: <b>0,564</b></div>', unsafe_allow_html=True)
+
+# ---------------------------------------------------------------- 3. Cómo lo hicimos
+elif num == 3:
     st.header("Cómo lo hicimos")
-    a, b, c, d = st.tabs(["1 · Los datos", "2 · Cómo evaluamos", "3 · Los modelos", "4 · Revisiones y costo"])
-    with a:
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Respuestas de la encuesta", "409")
-        c2.metric("Entidades sintéticas", "600")
-        c3.metric("Total analizado", "1.002", help="Tras la limpieza y el cruce con el IPM del DANE")
-        st.write("Sumamos 600 entidades ficticias, solo para el ejercicio académico. Además, **319 entidades de Risaralda "
-                 "respondieron casi igual**: las marcamos y mostramos todo también sin ellas.")
-    with b:
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Para aprender", "801")
-        c2.metric("Examen final", "201")
-        c3.metric("Simulacros", "50")
-        st.write("Escogemos el modelo con 50 simulacros dentro de las 801 y el examen final se presenta **una sola vez**. "
-                 "Las copias del bloque nunca quedan a los dos lados.")
-    with c:
-        st.dataframe(pd.DataFrame([
-            ("Nivel de afectación (5 niveles)", "Clasificación", "Random Forest", "H2"),
-            ("Vulnerabilidad previa y % de servicios afectados", "Regresión", "Random Forest, Ridge, Poisson", "H1, H4, H5"),
-            ("Tipos de daño", "Agrupamiento", "K-means (5 grupos)", "H3"),
-            ("Personal TIC y respuestas «no se sabe»", "Prueba estadística", "Kruskal-Wallis", "H6")],
-            columns=["Pregunta", "Tarea", "Modelo", "Hipótesis"]), hide_index=True, width="stretch")
-    with d:
-        st.write("Cuatro revisiones que hicimos para comprobar que las decisiones se sostienen (notebook `MA_11`).")
-        st.dataframe(pd.DataFrame([
-            ("Datos faltantes", "Ninguna columna de modelo pasa de 0,5 % de vacíos. «No se sabe» es una respuesta, no un vacío",
-             "Mediana y moda. MICE da el mismo resultado y tarda 1,5 veces más"),
-            ("Valores atípicos", "Cerca de 10 % por IQR y menos de 2,5 % por puntaje Z. Son municipios del Chocó y entidades muy golpeadas, no errores",
-             "No se tocan. Recortarlos no cambia el resultado (0,712 contra 0,712)"),
-            ("Selección de variables", "Con solo 10 variables el acierto cae de 0,71 a 0,47. Las más correlacionadas son huellas del bloque de Risaralda",
-             "Se usan todas las preguntas sin fuga y se mide su peso después"),
-            ("Costo", "El Random Forest es 8 veces más lento y 170 veces más pesado que la logística, pero acierta 0,057 más",
-             "Se mantiene: entrena en medio segundo y pesa 4,7 MB")],
-            columns=["Revisión", "Qué encontramos", "Decisión"]), hide_index=True, width="stretch")
-        costo = pd.read_csv(RAIZ / "reports" / "costo_modelos.csv")
-        costo = costo[costo.objetivo.str.startswith("Nivel")][["modelo", "desempeño (simulacros)", "entrenar (s)", "tamaño (KB)"]]
-        costo.columns = ["Modelo de clasificación", "Acierto (F1-macro)", "Entrenar (s)", "Tamaño (KB)"]
-        st.dataframe(costo.round({"Entrenar (s)": 2, "Tamaño (KB)": 0}), hide_index=True, width="stretch")
+    svg = (Path(__file__).parent / "flujo.svg").read_text(encoding="utf-8")
+    st.image(svg.replace('class="fl"', ''), width="stretch")
+    st.caption("Las copias del bloque nunca quedan a los dos lados de la separación. Los modelos siempre se comparan "
+               "con un modelo de referencia.")
 
-# ---------------------------------------------------------------- 3. Cómo quedaron
-elif pagina.startswith("3"):
-    st.header("¿Cómo quedaron las entidades?")
-    st.write("Elija un grupo de entidades y vea cómo se reparte su nivel de afectación.")
-    c1, c2, c3 = st.columns(3)
-    dep = c1.selectbox("Departamento", ["Todos"] + sorted(base.departamento.unique()))
-    tipo = c2.selectbox("Tipo de entidad", ["Todos"] + sorted(base.tipo_entidad_g.unique()))
-    con_bloque = c3.toggle("Incluir las copias del bloque de Risaralda", value=True,
-                           help="319 entidades de Risaralda respondieron casi igual. Quitarlas muestra un panorama menos inflado.")
-    d = base.copy()
-    if dep != "Todos": d = d[d.departamento == dep]
-    if tipo != "Todos": d = d[d.tipo_entidad_g == tipo]
-    if not con_bloque: d = d[d.bloque_repetido == 0]
-    if len(d) == 0:
-        st.warning("No hay entidades con esa combinación.")
-    else:
-        pct = d.nivel_afectacion.value_counts(normalize=True).reindex(NIVELES).fillna(0).mul(100).round(1).reset_index()
-        pct.columns = ["Nivel", "% de entidades"]
-        graf = alt.Chart(pct).mark_bar().encode(
-            x=alt.X("Nivel:N", sort=NIVELES, axis=alt.Axis(labelAngle=0, labelLimit=200, labelFontSize=11)), y=alt.Y("% de entidades:Q"),
-            color=alt.Color("Nivel:N", sort=NIVELES, scale=alt.Scale(domain=NIVELES, range=COLORES), legend=None),
-            tooltip=["Nivel", "% de entidades"]).properties(height=340)
-        st.altair_chart(graf, width="stretch")
-        crit = pct.loc[pct.Nivel == "Crítico", "% de entidades"].iloc[0]
-        st.metric(f"{len(d)} entidades · en nivel Crítico", f"{crit:.0f} %")
-        with st.expander("Ver las entidades"):
-            st.dataframe(d[["razon_social", "municipio", "departamento", "tipo_entidad_g", "nivel_afectacion"]]
-                         .rename(columns={"razon_social": "Entidad", "municipio": "Municipio", "departamento": "Departamento",
-                                          "tipo_entidad_g": "Tipo", "nivel_afectacion": "Nivel"}), hide_index=True)
+# ---------------------------------------------------------------- 4. Regresión (H1, H4, H5)
+elif num == 4:
+    REG = {
+        "H1": dict(
+            pregunta="¿La pobreza explica la vulnerabilidad previa?", veredicto="No se cumplió", tono="no",
+            meta="Que algún modelo supere a la regresión lineal básica por al menos +0,05 de R², en 8 de 10 repeticiones.",
+            predice="Índice de vulnerabilidad, de 0 a 5", nota_p="",
+            variables=["IPM (pobreza)", "Departamento", "Tipo de entidad"],
+            vn="No entran las 5 condiciones del índice: son sus piezas.",
+            modelos=["Ridge", "Poisson*", "Árbol", "Random Forest"],
+            cifras=[("0,247", "Lo que explica el mejor modelo (Poisson, R²)", True),
+                    ("0,244", "Lo que explica la regresión lineal (base)", False),
+                    ("0,001", "Lo que se pierde al quitar el IPM", False)],
+            fig="reg_06_importancia.png"),
+        "H4": dict(
+            pregunta="¿Conectividad y energía pesan más que la pobreza en los servicios afectados?",
+            veredicto="Se cumplió, efecto débil", tono="mid",
+            meta="Que quitar la conectividad o la energía haga perder más R² que quitar el IPM.",
+            predice="% de servicios afectados, de 0 a 100", nota_p="",
+            variables=["69 variables", "Preguntas de la encuesta", "IPM", "Departamento", "Tipo de entidad"],
+            vn="No entran los 7 estados de servicio: forman el objetivo.",
+            modelos=["Ridge", "Árbol", "Random Forest*"],
+            cifras=[("0,477", "Lo que explica el mejor modelo (Random Forest) en las 50 rondas, R²", True),
+                    ("0,426", "Lo que explica en el examen final", False),
+                    ("0,007", "Lo que se pierde al quitar la conectividad", False)],
+            fig="reg_03_h4_eliminacion.png"),
+        "H5": dict(
+            pregunta="¿Transformar las variables mejora la regresión?", veredicto="No se cumplió", tono="no",
+            meta="Que transformar las variables suba el R² al menos +0,05, en 8 de 10 repeticiones y también sin el bloque.",
+            predice="Los dos objetivos anteriores", nota_p="",
+            variables=["Las de H1 y H4", "Logaritmo en los conteos", "IPM por rangos", "Respuestas en escala"],
+            vn="Cada una en versión original y transformada.",
+            modelos=["Ridge", "Árbol", "Random Forest*"],
+            cifras=[("+0,005", "Mejor mejora lograda (Random Forest)", True),
+                    ("+0,05", "Mejora exigida", False),
+                    ("8 de 10", "Repeticiones en que debía ganar", False)],
+            fig="reg_07_h5_lineas.png"),
+    }
+    h = st.radio("Hipótesis de regresión", list(REG), horizontal=True, label_visibility="collapsed")
+    d = REG[h]
+    cabecera(f"Regresión · {h}", d["pregunta"], d["veredicto"], d["tono"])
+    meta(d["meta"])
+    tarjetas(d["predice"], d["nota_p"], d["variables"], d["vn"], d["modelos"])
+    cifras(d["cifras"])
+    st.image(str(FIG / d["fig"]))
 
-# ---------------------------------------------------------------- 3. Tipos de daño
-elif pagina.startswith("4"):
-    st.header("Tipos de daño")
-    st.write("Dejamos que el modelo juntara solo a las entidades que se parecen en **qué se les dañó**. Salieron cinco grupos.")
-    g = st.radio("Grupo", list(GRUPOS), format_func=lambda k: f"{k}. {GRUPOS[k][0]}", horizontal=False)
-    d = base[base.grupo == g]
-    st.subheader(GRUPOS[g][0])
-    st.markdown(GRUPOS[g][1])
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Entidades", len(d))
-    c2.metric("Sin conectividad", f"{(d.estado_conectividad == 'Sin conectividad.').mean()*100:.0f} %")
-    c3.metric("Nivel Crítico", f"{(d.nivel_afectacion == 'Crítico').mean()*100:.0f} %")
-    with st.expander("Ejemplos de entidades de este grupo"):
-        ej = d[d.bloque_repetido == 0].sample(min(5, int((d.bloque_repetido == 0).sum())), random_state=2026) \
-            if (d.bloque_repetido == 0).any() else d.head(5)
-        st.dataframe(ej[["razon_social", "municipio", "tipo_entidad_g", "nivel_afectacion"]], hide_index=True)
-    st.caption("Reserva: sin el bloque de Risaralda los cuatro tipos de daño (grupos 2 a 5) se mezclan bastante. "
-               "Son familias útiles para pensar la ayuda, no categorías perfectas.")
-
-# ---------------------------------------------------------------- 4. Simulador
-elif pagina.startswith("5"):
-    st.header("Simulador")
-    st.write("Cuente cómo quedó una entidad y el modelo estima su nivel de afectación. "
-             "Las demás preguntas de la encuesta se rellenan con la respuesta más común.")
-    c1, c2 = st.columns(2)
-    with c1:
-        dep = st.selectbox("Departamento", sorted(base.departamento.unique()))
-        mun = st.selectbox("Municipio", sorted(base[base.departamento == dep].municipio.unique()))
-        tipo = st.selectbox("Tipo de entidad", sorted(base.tipo_entidad_g.unique()))
-        cont = st.selectbox("¿Hay riesgo para la continuidad de la operación?",
-                            ["No.", "Sí, existe riesgo, pero la operación continúa.", "Sí, afecta actualmente la operación.",
-                             "No se ha podido determinar."])
-        conect = st.selectbox("Estado de la conectividad",
-                              ["Normal.", "Degradada o inestable.", "Disponible únicamente mediante mecanismos alternativos.",
-                               "Sin conectividad."])
-    with c2:
-        energia = st.selectbox("¿La energía es estable?", ["Sí, normal.", "Sí, pero intermitente.", "No."])
-        sist = st.selectbox("Estado de los sistemas de información",
-                            ["Operativo.", "Operativo con afectaciones.", "Fuera de servicio.",
-                             "No aplica o no se ha podido determinar."])
-        pers = st.selectbox("¿Quedó afectado el personal?", ["No.", "Parcialmente.", "Sí."])
-        colcert = st.selectbox("¿Pide apoyo del ColCERT?", ["No.", "En evaluación.", "Sí."])
-    ipm = float(base[(base.departamento == dep) & (base.municipio == mun)].ipm.mean())
-    dato = {"departamento": dep, "tipo_entidad_g": tipo, "riesgo_continuidad": cont, "estado_conectividad": conect,
-            "energia_estable": energia, "est_sistemas_info": sist, "personal_afectado": pers, "requiere_colcert": colcert,
-            "ipm": ipm}
-
-    def predecir(obj):
-        X = fila_tipica(obj).copy()
-        for k, v in dato.items():
-            if k in X.columns and not (obj == "indice" and k == "energia_estable"):
-                X.loc[0, k] = v
-        return X
-
-    if st.button("Estimar", type="primary"):
-        mod = cargar_modelo("clasificacion")
-        p = mod.predict_proba(predecir("clasificacion"))[0]
-        probs = pd.Series(p, index=mod.classes_).reindex(NIVELES)
-        nivel = probs.idxmax()
-        st.markdown(f'<div class="nota">Nivel estimado: <b>{nivel}</b></div>', unsafe_allow_html=True)
-        st.caption(f"Seguridad del modelo en esa respuesta: {probs.max()*100:.0f} %")
-        df = probs.mul(100).round(1).reset_index(); df.columns = ["Nivel", "Probabilidad (%)"]
-        st.altair_chart(alt.Chart(df).mark_bar().encode(
-            x=alt.X("Nivel:N", sort=NIVELES, axis=alt.Axis(labelAngle=0, labelLimit=200, labelFontSize=11)), y="Probabilidad (%):Q",
-            color=alt.Color("Nivel:N", scale=alt.Scale(domain=NIVELES, range=COLORES), legend=None)).properties(height=260),
-            width="stretch")
-        r1, r2 = st.columns(2)
-        serv = float(np.clip(cargar_modelo("servicios").predict(predecir("servicios"))[0], 0, 100))
-        ind = float(np.clip(cargar_modelo("indice").predict(predecir("indice"))[0], 0, 5))
-        r1.metric("% de servicios afectados (estimado)", f"{serv:.0f} %")
-        r2.metric("Índice de vulnerabilidad previo (0 a 5)", f"{ind:.1f}")
-        with st.expander("¿Qué tan confiable es esto?"):
-            st.write("Es un ejercicio de 'qué pasaría si', no un diagnóstico. En el examen final, con entidades que el modelo "
-                     "nunca había visto, el nivel de afectación tuvo un F1-macro de 0,66 (0,57 con solo entidades reales). "
-                     "Acierta casi siempre 'Crítico' y se confunde más entre 'Bajo' y 'Moderado'. El índice de vulnerabilidad "
-                     "se predice poco (R² de 0,26) y los servicios afectados algo mejor (R² de 0,43).")
-
-# ---------------------------------------------------------------- 5. Qué descubrimos
-else:
-    st.header("¿Qué descubrimos?")
-    st.write("Antes de entrenar escribimos seis hipótesis y cómo íbamos a decidir si se cumplían. Este fue el resultado.")
-    tabla = pd.DataFrame([
-        ("H1", "La pobreza, el departamento y el tipo de entidad explican la vulnerabilidad", "No se cumplió", "El IPM casi no aporta; pesa el tipo de entidad"),
-        ("H2", "Se puede predecir el nivel de afectación (5 niveles)", "Se cumplió", "F1-macro 0,66 (0,57 con solo reales)"),
-        ("H3", "Las entidades forman grupos según el tipo de daño", "Con reservas", "Silueta 0,28; sin el bloque, 0,13"),
-        ("H4", "La conectividad y la energía pesan más que la pobreza en los servicios afectados", "Se cumplió, efecto débil", "Diferencias pequeñas"),
-        ("H5", "Transformar las variables mejora la regresión", "No se cumplió", "La mejor mejora fue +0,005"),
-        ("H6", "Sin personal TIC, más respuestas 'no se sabe'", "Se cumplió", "Se mantiene sin el bloque de Risaralda")],
-        columns=["", "Hipótesis", "¿Se cumplió?", "En una frase"])
-    st.dataframe(tabla.drop(columns=["En una frase"]), hide_index=True, width="stretch")
-    st.subheader("Explorar una hipótesis")
-    h = st.radio("Hipótesis", list(HIP), horizontal=True, label_visibility="collapsed")
-    d = HIP[h]
-    st.markdown(f"**{h} · {d['pregunta']}**  \n:gray[Veredicto:] **{d['veredicto']}**")
-    cols = st.columns(len(d["cifras"]))
-    for col, (nombre, valor) in zip(cols, d["cifras"]):
-        col.metric(nombre, valor)
-    t1, t2 = st.tabs(["Modelos usados", "Gráfica"])
+# ---------------------------------------------------------------- 5. Clasificación (H2)
+elif num == 5:
+    cabecera("Clasificación · H2", "¿Se puede predecir el nivel de afectación?", "Se cumplió", "ok")
+    meta("F1-macro de 0,55 o más (0,50 sin el bloque de Risaralda).")
+    tarjetas("Nivel de afectación TIC, en 5 niveles", "De Sin afectación a Crítico",
+             ["78 variables", "Preguntas de la encuesta", "IPM", "Departamento", "Tipo de entidad"],
+             "No entran id, nombre, municipio ni marcas del bloque", ["Logística", "Árbol", "Random Forest*"])
+    cifras([("0,712", "Nota del mejor modelo (Random Forest) al elegirlo, promedio de las 50 rondas (meta 0,55)", True),
+            ("0,661", "Nota en el examen final, con 201 entidades nunca vistas", False),
+            ("0,571", "Nota del examen, solo con las 82 reales", False)])
+    t1, t2, t3 = st.tabs(["Comparación de modelos", "Variación en las 50 rondas", "Qué variables pesan"])
     with t1:
-        filas = pd.DataFrame(d["modelos"], columns=["Modelo", "Cómo se usó", d["medida"], "_barra"])
-        if filas["_barra"].notna().any():
-            st.dataframe(filas.drop(columns=[d["medida"]]).rename(columns={"_barra": d["medida"]}), hide_index=True, width="stretch",
-                         column_config={d["medida"]: st.column_config.ProgressColumn(d["medida"], min_value=0.0, max_value=1.0, format="%.3f")})
-        else:
-            st.dataframe(filas.drop(columns=["_barra"]), hide_index=True, width="stretch")
-        st.caption(d["regla"])
+        st.image(str(FIG / "clf_05_barras_modelos.png"))
+        st.caption("Nota promedio en los 50 simulacros. La línea corta es cuánto varía (± 1 desviación) y la roja, la meta de 0,55.")
     with t2:
-        st.image(str(RAIZ / "reports" / "figures" / d["figura"]))
-    with st.expander("Para tener en cuenta"):
-        st.write("- 319 de las 1.002 entidades son un bloque de respuestas casi idénticas de Risaralda; por eso se reporta todo también 'sin bloque'.\n"
-                 "- 600 entidades son sintéticas (con fines académicos). Con solo entidades reales los resultados se mantienen, "
-                 "y la clasificación baja de 0,66 a 0,57.\n- Los hallazgos son asociaciones, no causas.")
+        st.image(str(FIG / "clf_01_comparacion_modelos.png"))
+        st.caption("Cada caja resume las 50 notas de un modelo: la raya del medio es la nota típica y el ancho muestra cuánto varía.")
+    with t3:
+        st.image(str(FIG / "clf_03_importancia.png"))
+        st.caption("Qué preguntas de la encuesta pesan más en la predicción.")
+
+# ---------------------------------------------------------------- 6. Agrupamiento (H3)
+elif num == 6:
+    cabecera("Agrupamiento · H3", "¿Las entidades forman grupos según el tipo de daño?", "Se cumplió, poco firme", "mid")
+    meta("Que los grupos queden bien separados entre sí (nota de 0 a 1, mayor a 0,25) y que se repitan casi igual al volver a agrupar.")
+    tarjetas("Agrupar las entidades por lo que se les dañó", "No hay respuesta correcta que predecir",
+             ["Conectividad", "Energía", "Estado de sistemas", "Estado de infraestructura", "Servicios afectados",
+              "Sistemas afectados", "Infraestructura afectada", "Personal afectado"], "Las 1.002 entidades",
+             ["K-means (5 grupos)*", "Ward"], titulo="Qué busca")
+    cifras([("0,278", "Qué tan separados quedan los 5 grupos de K-means (0 = mezclados, 1 = muy separados)", True),
+            ("0,13", "Separación sin el bloque de Risaralda", False),
+            ("0,79 a 0,96", "Qué tanto se repiten los grupos al repetir (1 = siempre iguales)", False)])
+    st.image(str(FIG / "agr_04_pca_grande.png"))
+    st.image(str(FIG / "agr_05_perfil_grande.png"))
+
+# ---------------------------------------------------------------- 7. Personal técnico (H6)
+elif num == 7:
+    cabecera("Personal técnico · H6", "Sin personal TIC, ¿hay más respuestas «no se sabe»?", "Se cumplió", "ok")
+    meta("Que las entidades sin personal TIC tengan más respuestas «no se sabe», con diferencia significativa y que se "
+         "mantenga sin el bloque.")
+    c1, c2, c3 = st.columns(3)
+    c1.markdown('<div class="tarj"><div class="t">Qué compara</div><div class="v">Entidades con y sin personal TIC suficiente</div></div>',
+                unsafe_allow_html=True)
+    c2.markdown('<div class="tarj"><div class="t">Variables</div><span class="chip">% de «no se ha podido determinar»</span>'
+                '<span class="chip">Personal TIC suficiente</span></div>', unsafe_allow_html=True)
+    c3.markdown('<div class="tarj"><div class="t">Pruebas</div><span class="chip">Kruskal-Wallis</span>'
+                '<span class="chip">Mann-Whitney</span><span class="chip">Cliff delta</span>'
+                '<div class="s">Pruebas estadísticas, no un modelo</div></div>', unsafe_allow_html=True)
+    st.write("")
+    c1, c2 = st.columns(2)
+    c1.markdown('<div class="cif mejor"><div class="n">Sí</div><div class="l">Las entidades sin personal TIC responden '
+                '«no se sabe» más seguido</div></div>', unsafe_allow_html=True)
+    c2.markdown('<div class="cif mejor"><div class="n">Sí</div><div class="l">La diferencia se mantiene sin el bloque de '
+                'Risaralda</div></div>', unsafe_allow_html=True)
+    st.write("")
+    st.image(str(FIG / "h6_01_personal_no_se_sabe.png"))
+
+# ---------------------------------------------------------------- 8. Revisiones y costo
+elif num == 8:
+    st.header("Revisiones y costo")
+    t1, t2 = st.tabs(["Valores atípicos", "Costo de los modelos"])
+    with t1:
+        st.image(str(FIG / "atip_02_boxplots_grande.png"))
+        st.caption("Los atípicos son entidades muy golpeadas, no errores. No se tocan: recortarlos da el mismo resultado (0,712).")
+    with t2:
+        st.image(str(FIG / "costo_02_modelos_grande.png"))
+        st.caption("El Random Forest es 8 veces más lento y 170 veces más pesado que la logística, pero acierta 0,057 más. "
+                   "Entrena en medio segundo.")
+
+# ---------------------------------------------------------------- 9. Conclusiones y trabajo futuro
+elif num == 9:
+    st.header("Conclusiones y trabajo futuro")
+    a, b = st.columns(2)
+    a.markdown('<div class="tarj"><div class="t">Lo que encontramos</div><ul>'
+               '<li>La fragilidad depende del tipo de entidad y del departamento, no de la pobreza.</li>'
+               '<li>Con las respuestas de la encuesta se puede anticipar qué entidades quedaron en peor estado, '
+               'y así decidir a quién ayudar primero.</li>'
+               '<li>Sin personal técnico, las entidades saben menos cómo quedaron.</li></ul></div>', unsafe_allow_html=True)
+    b.markdown('<div class="tarj"><div class="t">Trabajo futuro</div><ul>'
+               '<li>Repetir H1, H4 y H5 cuando el DANE publique un índice de pobreza municipal actualizado '
+               '(el actual es de 2018).</li>'
+               '<li>Investigar cómo conseguir más datos reales (nuevas rondas de la encuesta con el MinTIC, otras fuentes y '
+               'otros eventos) para probar de nuevo los modelos con datos reales y más generales.</li>'
+               '<li>Confirmar el bloque de Risaralda con el MinTIC.</li></ul></div>', unsafe_allow_html=True)
+
+# ---------------------------------------------------------------- 10. Simulador
+else:
+    st.header("Simulador")
+    coma = lambda v, n=1: f"{float(v):.{n}f}".replace(".", ",")
+    modo = st.radio("Modelo", ["Regresión", "Clasificación", "Agrupamiento"], horizontal=True, label_visibility="collapsed")
+    izq, der = st.columns([1.1, 1])
+
+    if modo in ("Regresión", "Clasificación"):
+        with izq:
+            dep = st.selectbox("Departamento", sorted(base.departamento.unique()))
+            muns = sorted(base[base.departamento == dep].municipio.unique())
+            mun = st.selectbox("Municipio", muns)
+            ipm = float(base[(base.departamento == dep) & (base.municipio == mun)].ipm.mean())
+            st.markdown(f'<div class="etq">Pobreza del municipio (IPM)</div>'
+                        f'<div style="font-size:2rem">{coma(ipm)} % '
+                        f'<span class="pie">promedio de la muestra: {coma(base.ipm.mean())} %</span></div>',
+                        unsafe_allow_html=True)
+            st.progress(min(ipm, 100) / 100)
+            tipo = st.selectbox("Tipo de entidad", sorted(base.tipo_entidad_g.unique()))
+            cont = st.selectbox("Riesgo de continuidad",
+                                ["No.", "Sí, existe riesgo, pero la operación continúa.", "Sí, afecta actualmente la operación.",
+                                 "No se ha podido determinar."])
+            conect = st.selectbox("Conectividad", ["Normal.", "Degradada o inestable.",
+                                                   "Disponible únicamente mediante mecanismos alternativos.", "Sin conectividad."])
+            energia = st.selectbox("Energía estable", ["Sí, normal.", "Sí, pero intermitente.", "No."])
+            sist = st.selectbox("Sistemas de información", ["Operativo.", "Operativo con afectaciones.", "Fuera de servicio.",
+                                                            "No aplica o no se ha podido determinar."])
+            pers = st.selectbox("Personal afectado", ["No.", "Parcialmente.", "Sí."])
+            colcert = st.selectbox("Requiere COLCERT", ["No.", "En evaluación.", "Sí."])
+        dato = {"departamento": dep, "tipo_entidad_g": tipo, "riesgo_continuidad": cont, "estado_conectividad": conect,
+                "energia_estable": energia, "est_sistemas_info": sist, "personal_afectado": pers,
+                "requiere_colcert": colcert, "ipm": ipm}
+
+        def fila(obj):
+            X = fila_tipica(obj).copy()
+            for k, v in dato.items():
+                if k in X.columns and not (obj == "indice" and k == "energia_estable"):
+                    X.loc[0, k] = v
+            return X
+
+        with der:
+            if modo == "Regresión":
+                ind = float(np.clip(cargar_modelo("indice").predict(fila("indice"))[0], 0, 5))
+                serv = float(np.clip(cargar_modelo("servicios").predict(fila("servicios"))[0], 0, 100))
+                st.markdown('<div class="etq">Índice de vulnerabilidad (0 a 5)</div>', unsafe_allow_html=True)
+                st.markdown(f'<div style="font-size:2.8rem;line-height:1.1">{coma(ind, 2)}</div>', unsafe_allow_html=True)
+                st.progress(ind / 5)
+                st.markdown('<div class="etq" style="margin-top:1.4rem">Servicios afectados</div>', unsafe_allow_html=True)
+                st.markdown(f'<div style="font-size:2.8rem;line-height:1.1">{serv:.0f} %</div>', unsafe_allow_html=True)
+                st.progress(serv / 100)
+            else:
+                mod = cargar_modelo("clasificacion")
+                p = pd.Series(mod.predict_proba(fila("clasificacion"))[0], index=mod.classes_).reindex(NIVELES) * 100
+                st.markdown('<div class="etq">Nivel de afectación más probable</div>', unsafe_allow_html=True)
+                st.markdown(f'<div style="font-size:2.4rem;line-height:1.15;margin-bottom:.8rem">{p.idxmax()}</div>',
+                            unsafe_allow_html=True)
+                for nivel, valor in p.items():
+                    st.markdown(f'<div style="display:flex;justify-content:space-between"><span>{nivel}</span>'
+                                f'<span>{coma(valor)} %</span></div>', unsafe_allow_html=True)
+                    st.progress(float(valor) / 100)
+    else:
+        K = cargar_centros()
+        etiquetas = ["Conectividad", "Energía", "Estado de los sistemas", "Estado de la infraestructura", "Personal afectado"]
+        defectos = ["Normal.", "Normal", "Sin determinar", "Sin determinar", "No."]
+        nombres_num = ["Servicios afectados", "Sistemas afectados", "Infraestructura afectada"]
+        valores = {}
+        with izq:
+            for i, c in enumerate(K["cat"]):
+                opciones = K["cats"][i]
+                idx = opciones.index(defectos[i]) if defectos[i] in opciones else 0
+                valores[c] = st.selectbox(etiquetas[i], opciones, index=idx)
+            nums = []
+            for i, c in enumerate(K["NUM"]):
+                lo, hi = K["rangos"][c]
+                nums.append(st.select_slider(nombres_num[i], options=list(range(int(lo), int(min(hi, 10)) + 1)), value=0))
+        x = [(nums[i] - K["mean"][i]) / K["scale"][i] for i in range(len(nums))]
+        for i, c in enumerate(K["cat"]):
+            x += [1.0 if valores[c] == o else 0.0 for o in K["cats"][i]]
+        d = np.array([np.sqrt(np.sum((np.array(ce) - np.array(x)) ** 2)) for ce in K["centros"]])
+        g = int(d.argmin())
+        with der:
+            st.markdown('<div class="etq">Grupo asignado</div>', unsafe_allow_html=True)
+            st.markdown(f'<div style="font-size:2.8rem;line-height:1.1;margin-bottom:.8rem">Grupo {g + 1}</div>',
+                        unsafe_allow_html=True)
+            for i, v in enumerate(d):
+                st.markdown(f'<div style="display:flex;justify-content:space-between"><span>Grupo {i + 1} ({K["tam"][i]})</span>'
+                            f'<span>distancia {coma(v, 2)}</span></div>', unsafe_allow_html=True)
+                st.progress(float(1 - (v - d.min()) / (d.max() or 1)))
