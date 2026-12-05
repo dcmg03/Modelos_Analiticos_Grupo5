@@ -109,7 +109,7 @@ HIP = {
                         ("Random Forest", "200 árboles que se promedian", "0,224", 0.224)],
                regla="Había que superar a la lineal por +0,05 de R² y en 8 de 10 repeticiones. Ninguno lo logró.",
                decir="Pesa el tipo de entidad (0,16) y el departamento (0,13). El IPM casi no aporta.",
-               ojo="Con las 67 variables el Random Forest sí gana (0,319 contra 0,284), pero esa es otra pregunta."),
+               ojo=""),
     "H2": dict(pregunta="¿Se puede predecir el nivel de afectación (5 niveles)?", veredicto="Se cumplió",
                cifras=[("Simulacros", "0,712"), ("Examen final", "0,661"), ("Solo reales", "0,571")],
                medida="F1-macro (50 simulacros)", figura="clf_03_importancia.png",
@@ -355,7 +355,8 @@ else:
         st.image(str(RAIZ / "reports" / "figures" / d["figura"]))
     with t3:
         st.markdown(f"**Decir:** {d['decir']}")
-        st.markdown(f"**Ojo:** {d['ojo']}")
+        if d["ojo"]:
+            st.markdown(f"**Ojo:** {d['ojo']}")
     with st.expander("Para tener en cuenta"):
         st.write("- 319 de las 1.002 entidades son un bloque de respuestas casi idénticas de Risaralda; por eso se reporta todo también 'sin bloque'.\n"
                  "- 600 entidades son sintéticas (con fines académicos). Con solo entidades reales los resultados se mantienen, "
