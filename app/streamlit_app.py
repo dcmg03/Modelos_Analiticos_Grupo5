@@ -1,67 +1,94 @@
 """Aplicación del Grupo 5 · Modelos Analíticos (UPTC).
 
-Sigue el orden de la sustentación: una idea por pantalla, con palabras clave. El detalle técnico está
-en los notebooks (MA_00 a MA_11) y en docs/BITACORA.md.
+Es la copia fiel del diseño aprobado ("Diseño corporativo · Daño digital tras el terremoto"): mismos colores,
+tipografía, tarjetas, iconos, flujo y gráficas. Sigue el orden de la sustentación, una idea por pantalla.
+El detalle técnico está en los notebooks (MA_00 a MA_11) y en docs/BITACORA.md.
 
 Cómo correrla (desde la carpeta raíz del repositorio):
     pip install -r requirements.txt
     streamlit run app/streamlit_app.py
 """
+import base64
 import json
+import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
-import altair as alt
 import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as componentes
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 from src import preparacion as prep  # noqa: E402
 
 FIG = RAIZ / "reports" / "figures"
+HTML = Path(__file__).parent / "html"
 
 st.set_page_config(page_title="Daño digital tras el terremoto", layout="wide")
 
+# ---------------------------------------------------------------- estilo (copiado del diseño)
 st.markdown("""
 <style>
-#MainMenu, footer, header [data-testid="stToolbar"], [data-testid="stDecoration"] {visibility: hidden; height: 0;}
-.block-container {padding-top: 2.2rem; max-width: 1180px;}
-h1, h2, h3 {font-weight: 600; letter-spacing: -0.01em;}
-h1 {font-size: 2.1rem; border-bottom: 1px solid #d8d2c2; padding-bottom: .5rem;}
-[data-testid="stSidebar"] {border-right: 1px solid #d8d2c2;}
-[data-testid="stSidebar"] h1 {font-size: 1.15rem; border: 0; line-height: 1.3;}
-[data-testid="stMetric"] {background: transparent; border-left: 3px solid #7a5c12; padding: .1rem 0 .1rem .8rem;}
-[data-testid="stMetricValue"] {font-size: 2rem;}
-[data-testid="stMetricLabel"] p {font-size: .85rem; color: #5d574a;}
-.stButton > button {border-radius: 2px;}
-.nota {border-left: 3px solid #7a5c12; padding: .4rem 0 .4rem 1rem; margin: 1rem 0; font-size: 1.05rem;}
-.pie {color: #6b6455; font-size: .85rem;}
-.etq {font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #6b6455;}
-.cab {display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; margin-bottom: .6rem;}
-.cab .q {font-size: 1.75rem; font-weight: 600; line-height: 1.2;}
-.pill {padding: .25rem .8rem; border-radius: 99px; font-size: .9rem; font-weight: 600; white-space: nowrap; margin-top: .3rem;}
-.meta {border: 1px solid #d8d2c2; border-left: 4px solid #7a5c12; background: #f4e7bd55; padding: .7rem 1rem; margin: .4rem 0 1rem;}
-.tarj {border: 1px solid #d8d2c2; background: #fff; padding: .9rem 1rem; height: 100%;}
-.tarj .t {font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #6b6455; margin-bottom: .35rem;}
-.tarj .v {font-size: 1.1rem; font-weight: 600;}
-.tarj .s {font-size: .85rem; color: #6b6455; margin-top: .4rem;}
-.chip {display: inline-block; border: 1px solid #d8d2c2; background: #fff; padding: .15rem .6rem; border-radius: 3px;
-       margin: 0 .35rem .35rem 0; font-size: .88rem;}
-.chip.mejor {background: #7a5c12; border-color: #7a5c12; color: #fff;}
-.cif {border-left: 3px solid #7a5c12; padding: .35rem .8rem; height: 100%;}
-.cif.mejor {background: #f4e7bd;}
-.cif .n {font-size: 2rem; line-height: 1.1;}
-.cif .l {font-size: .85rem; color: #5d574a;}
-.flujo svg .fl {animation: flm 1.1s linear infinite;}
-@keyframes flm {to {stroke-dashoffset: -24;}}
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600&family=Inter:wght@400;500;600&display=swap');
+:root{--cr:#faf8f3;--cr2:#f0ece1;--bor:#d8d2c2;--tx:#23201a;--gr:#6b6455;--oc:#7a5c12;}
+html, body, .stApp, [data-testid="stAppViewContainer"] {background:#faf8f3; color:#23201a;
+  font-family:'Source Serif 4',Georgia,serif;}
+#MainMenu, footer, header[data-testid="stHeader"], [data-testid="stDecoration"], [data-testid="stToolbar"]
+  {display:none !important; visibility:hidden; height:0;}
+.block-container {padding:36px 48px 60px !important; max-width:1160px !important;}
+[data-testid="stSidebar"] {background:#f0ece1; border-right:1px solid #d8d2c2; width:290px !important; min-width:290px !important;}
+[data-testid="stSidebarHeader"], [data-testid="stSidebarCollapseButton"] {display:none;}
+[data-testid="stSidebarUserContent"] {padding:28px 20px 20px !important;}
+[data-testid="stSidebar"] .block-container, [data-testid="stSidebarContent"] {padding-top:0 !important;}
+/* menú lateral: radio que se ve como la lista de botones del diseño */
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] {gap:2px !important; display:flex; flex-direction:column;}
+[data-testid="stSidebar"] [role="radiogroup"] label {width:100%; border-radius:3px; padding:9px 12px; cursor:pointer;
+  font-family:Inter,system-ui,sans-serif; font-size:15.5px; color:#4a4638; background:transparent; margin:0;}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child {display:none;}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] {margin:0 !important; min-height:0;}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] > div {margin:0 !important; gap:0;}
+[data-testid="stSidebar"] [role="radiogroup"] label p {font-size:15.5px; font-family:Inter,system-ui,sans-serif; margin:0;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#e2dac4; color:#23201a; font-weight:600;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {font-weight:600; color:#23201a;}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {background:#e8e1cd;}
+/* pestañas: subrayado dorado como en el diseño */
+[data-baseweb="tab-list"] {gap:22px; border-bottom:1px solid #d8d2c2; background:transparent;}
+[data-baseweb="tab"] {background:none !important; padding:8px 0 !important; height:auto; font-family:'Source Serif 4',Georgia,serif;}
+[data-baseweb="tab"] p {font-size:15px !important; color:#23201a; font-family:'Source Serif 4',Georgia,serif;}
+[data-baseweb="tab"][aria-selected="true"] p {color:#7a5c12;}
+[data-baseweb="tab-highlight"] {background:#7a5c12 !important; height:2px;}
+[data-baseweb="tab-border"] {display:none;}
+/* radio horizontal (H1 · H4 · H5 y modos del simulador) */
+.stRadio [role="radiogroup"][aria-orientation="horizontal"], .stRadio > div[role="radiogroup"] {gap:22px;}
+section.main .stRadio label p, [data-testid="stMain"] .stRadio label p {font-family:Inter,sans-serif; font-size:16px;}
+/* fichas (chips) de opciones del simulador */
+[data-testid="stButtonGroup"] [role="radiogroup"] {flex-wrap:wrap !important; overflow:visible !important; gap:8px !important;}
+[data-testid="stButtonGroup"] button[data-variant="pills"] {border:1px solid #d8d2c2 !important; background:#fff !important;
+  border-radius:3px !important; padding:6px 12px !important; min-height:0 !important; height:auto !important;}
+[data-testid="stButtonGroup"] button[data-variant="pills"] p {font-family:Inter,sans-serif !important; font-size:14px !important;
+  color:#23201a !important; text-transform:none !important; letter-spacing:0 !important; text-align:left;}
+[data-testid="stButtonGroup"] button[data-variant="pills"][data-selected="true"] {background:#7a5c12 !important; border-color:#7a5c12 !important;}
+[data-testid="stButtonGroup"] button[data-variant="pills"][data-selected="true"] p {color:#fff !important;}
+[data-testid="stWidgetLabel"] {display:none;}
+[data-testid="stSliderTickBar"] {display:none;}
+[data-testid="stSliderThumbValue"] p {font-family:'Source Serif 4',Georgia,serif; font-size:16px; color:#23201a; text-transform:none; letter-spacing:0;}
+[data-testid="stSlider"] [data-testid="stSliderThumbValue"] {color:#23201a;}
+/* animación del flujo y tarjetas del diseño */
+.fl{stroke-dasharray:7 5;animation:flm 1.1s linear infinite}@keyframes flm{to{stroke-dashoffset:-24}}
+.hc{transition:transform .18s ease,box-shadow .18s ease}.hc:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(35,32,26,.14)}
+[data-testid="stElementContainer"] {margin:0;}
+[data-testid="stVerticalBlock"] {gap:.4rem;}
 </style>
 """, unsafe_allow_html=True)
 
 NIVELES = ["Sin afectación TIC", "Bajo", "Moderado", "Alto", "Crítico"]
-TONOS = {"ok": ("#dbe9dd", "#1d5a2c"), "no": ("#f3dcd6", "#8a2f1c"), "mid": ("#f4e7bd", "#6b4e08")}
+TONOS = {"ok": "background:#dbe9dd;color:#1d5a2c;padding:5px 14px;border-radius:99px",
+         "no": "background:#f3dcd6;color:#7a2a18;padding:5px 14px;border-radius:99px",
+         "mid": "background:#f4e7bd;color:#6b4e08;padding:5px 14px;border-radius:99px"}
 
 
 # ---------------------------------------------------------------- datos y modelos
@@ -99,106 +126,160 @@ def cargar_centros():
 base = cargar_base()
 
 
-# ---------------------------------------------------------------- piezas de pantalla
+@lru_cache(maxsize=None)
+def img64(nombre):
+    return base64.b64encode((FIG / nombre).read_bytes()).decode()
+
+
+# ---------------------------------------------------------------- piezas (el HTML y los estilos son los del diseño)
+ETQ = ("font-family:Inter,sans-serif;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;"
+       "color:#6b6455;margin-bottom:{mb}px")
+CHIP = ("border:1px solid #d8d2c2;background:#f5f2ea;border-radius:99px;padding:4px 12px;font-size:14px;"
+        "font-family:Inter,sans-serif;{extra}")
+NOTA = "font-family:Inter,sans-serif;font-size:12.5px;color:#6b6455;margin-top:10px"
+TARJ = "background:#fff;border:1px solid #d8d2c2;border-top:3px solid #7a5c12;padding:14px 18px"
+
+
+def _svg_a_img(m):
+    """st.html filtra las etiquetas <svg>; se muestran como imagen (mismo dibujo, mismo ajuste)."""
+    svg = m.group(0)
+    abre = re.match(r"<svg([^>]*)>", svg).group(1)
+    attr = lambda n: (re.search(rf'\b{n}="([^"]*)"', abre) or [None, None])[1]
+    vb = [float(v) for v in attr("viewBox").split()]
+    estilo = attr("style") or ""
+    alto = attr("height")
+    limpio = re.sub(r'\s(width|height|style|role|aria-hidden)="[^"]*"', "", abre)
+    limpio = re.sub(r"\sxmlns=\"[^\"]*\"", "", limpio)
+    solo = (f'<svg xmlns="http://www.w3.org/2000/svg"{limpio} width="{vb[2]:g}" height="{vb[3]:g}">'
+            + svg[svg.index(">") + 1:])
+    uri = "data:image/svg+xml;base64," + base64.b64encode(solo.encode()).decode()
+    if "position:absolute" in estilo:  # decoración de fondo: cubre la caja y se ancla a la derecha (xMaxYMid slice)
+        css = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center"
+    elif alto and alto.isdigit():  # icono de altura fija (xMidYMid meet)
+        css = f"width:100%;height:{alto}px;object-fit:contain;{estilo}"
+    else:
+        css = f"width:100%;height:auto;{estilo}"
+    return f'<img src="{uri}" alt="" style="{css}">'
+
+
+def html(x):
+    x = re.sub(r"<svg\b.*?</svg>", _svg_a_img, x, flags=re.S)
+    st.html(f'<div style="font-family:\'Source Serif 4\',Georgia,serif;color:#23201a">{x}</div>')
+
+
+def html_completo(x, alto):
+    """Para el flujo: se dibuja en un marco propio, con sus tipografías y su animación, igual que en el diseño."""
+    componentes.html(
+        "<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600"
+        "&family=Inter:wght@400;500;600&display=swap'><style>body{margin:0;background:#faf8f3;color:#23201a;"
+        "font-family:'Source Serif 4',Georgia,serif}.fl{stroke-dasharray:7 5;animation:flm 1.1s linear infinite}"
+        "@keyframes flm{to{stroke-dashoffset:-24}}</style>" + x, height=alto, scrolling=False)
+
+
 def cabecera(etiqueta, pregunta, veredicto, tono):
-    fondo, texto = TONOS[tono]
-    st.markdown(
-        f'<div class="cab"><div><div class="etq">{etiqueta}</div><div class="q">{pregunta}</div></div>'
-        f'<div class="pill" style="background:{fondo};color:{texto}">{veredicto}</div></div>', unsafe_allow_html=True)
+    html(f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;'
+         f'margin-bottom:18px"><div style="flex:1 1 420px;min-width:0"><div style="font-family:Inter,sans-serif;'
+         f'font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5c12;font-weight:600">{etiqueta}</div>'
+         f'<div style="font-size:28px;line-height:1.25;margin-top:4px">{pregunta}</div></div>'
+         f'<b style="{TONOS[tono]};font-family:Inter,sans-serif;font-size:15px;white-space:nowrap">{veredicto}</b></div>')
 
 
 def meta(texto):
-    st.markdown(f'<div class="meta"><div class="etq">Meta, escrita antes de entrenar</div>{texto}</div>',
-                unsafe_allow_html=True)
+    html('<div style="display:flex;flex-wrap:wrap;border:1px solid #d8d2c2;background:#fff;margin:0 0 20px;'
+         'max-width:1000px"><div style="flex:1 1 100%;padding:14px 20px;border-left:5px solid #7a5c12">'
+         f'<div style="{ETQ.format(mb=4)}">Meta, escrita antes de entrenar</div>'
+         f'<div style="font-size:19px;line-height:1.35">{texto}</div></div></div>')
 
 
 def tarjetas(predice, predice_nota, variables, vars_nota, modelos, mod_nota="★ el de mejor nota", titulo="Qué predice"):
     """Tres tarjetas: qué se predice, con qué variables y con qué modelos (el mejor, resaltado)."""
-    c1, c2, c3 = st.columns(3)
-    c1.markdown(f'<div class="tarj"><div class="t">{titulo}</div><div class="v">{predice}</div>'
-                f'<div class="s">{predice_nota}</div></div>', unsafe_allow_html=True)
-    chips_v = "".join(f'<span class="chip">{v}</span>' for v in variables)
-    c2.markdown(f'<div class="tarj"><div class="t">Variables</div>{chips_v}<div class="s">{vars_nota}</div></div>',
-                unsafe_allow_html=True)
-    chips_m = "".join(f'<span class="chip mejor">★ {m[:-1]}</span>' if m.endswith("*") else f'<span class="chip">{m}</span>'
-                      for m in modelos)
-    c3.markdown(f'<div class="tarj"><div class="t">Modelos</div>{chips_m}<div class="s">{mod_nota}</div></div>',
-                unsafe_allow_html=True)
+    mejor = "background:#7a5c12;border-color:#7a5c12;color:#fff"
+    chips_v = "".join(f'<span style="{CHIP.format(extra="")}">{v}</span>' for v in variables)
+    chips_m = "".join(f'<span style="{CHIP.format(extra=mejor)}">★ {m[:-1]}</span>' if m.endswith("*")
+                      else f'<span style="{CHIP.format(extra="")}">{m}</span>' for m in modelos)
+    nota_p = f'<div style="{NOTA}">{predice_nota}</div>' if predice_nota else ""
+    html('<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:0 0 20px;'
+         'max-width:1000px">'
+         f'<div style="{TARJ}"><div style="{ETQ.format(mb=10)}">{titulo}</div>'
+         f'<div style="font-size:17px;line-height:1.4">{predice}</div>{nota_p}</div>'
+         f'<div style="{TARJ}"><div style="{ETQ.format(mb=10)}">Variables</div>'
+         f'<div style="display:flex;flex-wrap:wrap;gap:8px">{chips_v}</div><div style="{NOTA}">{vars_nota}</div></div>'
+         f'<div style="{TARJ}"><div style="{ETQ.format(mb=10)}">Modelos</div>'
+         f'<div style="display:flex;flex-wrap:wrap;gap:8px">{chips_m}</div><div style="{NOTA}">{mod_nota}</div></div></div>')
 
 
 def cifras(lista):
     """Cifras clave. Cada una es (valor, explicación, es_la_del_mejor_modelo)."""
-    st.write("")
-    cols = st.columns(len(lista))
-    for col, (valor, texto, mejor) in zip(cols, lista):
-        col.markdown(f'<div class="cif{" mejor" if mejor else ""}"><div class="n">{valor}</div>'
-                     f'<div class="l">{"★ " if mejor else ""}{texto}</div></div>', unsafe_allow_html=True)
-    st.write("")
+    items = "".join(
+        f'<div style="border-left:3px solid #7a5c12;padding:6px 10px 6px 14px;{"background:#f4e7bd" if m else ""}">'
+        f'<div style="font-size:32px;line-height:1.1">{v}</div>'
+        f'<div style="font-size:14px;color:#5d574a;font-family:Inter,sans-serif;margin-top:2px">'
+        f'{"★ " if m else ""}{t}</div></div>' for v, t, m in lista)
+    html('<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin-bottom:22px;'
+         f'max-width:1000px">{items}</div>')
 
 
-# ---------------------------------------------------------------- menú (sigue el orden de la sustentación)
+def figura(nombre, alt, maxh=None, extra=""):
+    alto = f"max-height:{maxh}px;" if maxh else ""
+    html(f'<div style="background:#fff;border:1px solid #d8d2c2;padding:14px;text-align:center;{extra}">'
+         f'<img src="data:image/png;base64,{img64(nombre)}" alt="{alt}" style="max-width:100%;{alto}height:auto"></div>')
+
+
+def pie(texto):
+    html(f'<p style="margin:12px 0 0;font-size:15px;color:#5d574a;font-family:Inter,sans-serif;max-width:820px">{texto}</p>')
+
+
+def titulo(texto, mb=16):
+    html(f'<h2 style="margin:0 0 {mb}px;font-size:32px;font-weight:600">{texto}</h2>')
+
+
+def barra(pct, resaltar=True):
+    color = "#7a5c12" if resaltar else "#c9bf9f"
+    pct = max(1, min(100, pct))
+    return f'<div style="background:#ece6d4;border-radius:2px"><div style="height:10px;border-radius:2px;width:{pct:.1f}%;background:{color}"></div></div>'
+
+
+def etiqueta(texto, mt=18):
+    html(f'<div style="margin-top:{mt}px;font-family:Inter,sans-serif;font-size:13px;letter-spacing:.06em;'
+         f'text-transform:uppercase;color:#6b6455">{texto}</div>')
+
+
+def fichas(rotulo, opciones, clave, defecto=None):
+    """Fichas (chips) de una sola opción, como en el diseño. Siempre hay una elegida."""
+    opciones = list(opciones)
+    defecto = defecto if defecto in opciones else opciones[0]
+    st.session_state.setdefault(clave, defecto)
+    etiqueta(rotulo, 10)
+    elegida = st.pills(rotulo, opciones, selection_mode="single", key=clave, label_visibility="collapsed")
+    if elegida is None:
+        st.session_state[clave] = defecto
+        return defecto
+    return elegida
+
+
+# ---------------------------------------------------------------- menú lateral (orden de la sustentación)
 PAGINAS = ["1. Inicio", "2. Los datos", "3. Cómo lo hicimos", "4. Regresión · H1, H4, H5", "5. Clasificación · H2",
            "6. Agrupamiento · H3", "7. Personal técnico · H6", "8. Revisiones y costo",
            "9. Conclusiones y trabajo futuro", "10. Simulador"]
-st.sidebar.title("Daño digital tras el terremoto")
-st.sidebar.caption("Grupo 5 · Modelos Analíticos · UPTC · Semestre II 2026")
-pagina = st.sidebar.radio("¿Qué quiere ver?", PAGINAS, label_visibility="collapsed")
-st.sidebar.divider()
-st.sidebar.caption("Datos: encuesta del MinTIC (2026) e IPM del DANE (2018). "
-                   "Incluye 600 entidades sintéticas con fines académicos.")
+with st.sidebar:
+    st.markdown('<div style="font-family:\'Source Serif 4\',Georgia,serif;font-size:19px;font-weight:600;line-height:1.3">'
+                'Daño digital tras el terremoto</div>'
+                '<div style="font-family:\'Source Serif 4\',Georgia,serif;font-size:13px;color:#6b6455;margin:6px 0 20px">'
+                'Grupo 5 · Modelos Analíticos · UPTC · Semestre II 2026</div>', unsafe_allow_html=True)
+    pagina = st.radio("¿Qué quiere ver?", PAGINAS, label_visibility="collapsed")
+    st.markdown('<div style="border-top:1px solid #d8d2c2;margin:20px 0 12px"></div>'
+                '<div style="font-size:12.5px;color:#6b6455;line-height:1.5;font-family:Inter,system-ui,sans-serif">'
+                'Datos: encuesta del MinTIC (2026) e IPM del DANE (2018). Incluye 600 entidades sintéticas con fines '
+                'académicos.</div>', unsafe_allow_html=True)
 num = int(pagina.split(".")[0])
 
-# ---------------------------------------------------------------- 1. Inicio
+# ---------------------------------------------------------------- 1-3. Inicio, datos y método (HTML del diseño, tal cual)
 if num == 1:
-    st.caption("SISMO DEL 10 DE AGOSTO DE 2026 · MAGNITUD 7,4 · 5 DEPARTAMENTOS · 1.002 ENTIDADES PÚBLICAS")
-    st.title("¿Qué se dañó y a quién ayudar primero?")
-    st.write("El 10 de agosto de 2026 un terremoto de magnitud 7,4 afectó a entidades públicas de cinco departamentos. "
-             "El MinTIC les preguntó cómo quedaron. Con esas respuestas construimos modelos para entender **qué se dañó** "
-             "y **qué tan frágiles eran**.")
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Entidades analizadas", f"{len(base):,}".replace(",", "."))
-    c2.metric("Departamentos", base.departamento.nunique())
-    c3.metric("Hipótesis aceptadas (de 6)", "4", help="H2, H3 (poco firme), H4 (efecto débil) y H6")
-    st.markdown('<div class="nota"><b>Lo más importante que encontramos.</b> La fragilidad digital depende del '
-                'tipo de entidad y del departamento, no de qué tan pobre sea el municipio. Y las entidades sin '
-                'personal técnico son las que menos saben cómo quedaron.</div>', unsafe_allow_html=True)
-    st.markdown('<p class="pie">Use el menú de la izquierda: sigue el orden de la sustentación.</p>', unsafe_allow_html=True)
-
-# ---------------------------------------------------------------- 2. Los datos
+    html((HTML / "inicio.html").read_text(encoding="utf-8"))
 elif num == 2:
-    st.header("Los datos")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Respuestas reales", "402")
-    c2.metric("Sintéticas", "600")
-    c3.metric("Bloque de Risaralda (dentro del total)", "319")
-    c4.metric("Total", "1.002")
-    st.write("Sumamos 600 entidades ficticias, solo para el ejercicio académico. Aparte, dentro de esas 1.002 hay un "
-             "**bloque de 319 entidades de Risaralda que respondieron casi igual**: 133 son reales y 186 son sintéticas. "
-             "No son entidades adicionales: ya están contadas en el total. Las marcamos y mostramos todo también sin ellas.")
-    st.subheader("Cómo se armaron las 600 entidades sintéticas")
-    st.write("Con solo 409 respuestas los modelos aprendían poco, así que agregamos 600 entidades ficticias, "
-             "solo para el ejercicio académico.")
-    a, b, c = st.columns(3)
-    a.markdown('<div class="tarj"><div class="t">Cómo se crearon</div>'
-               '<span class="chip">CART secuencial</span><span class="chip">synthpop</span>'
-               '<span class="chip">pregunta por pregunta</span></div>', unsafe_allow_html=True)
-    b.markdown('<div class="tarj"><div class="t">Qué protecciones usamos</div>'
-               '<span class="chip">Sin copias exactas</span><span class="chip">Nombres únicos por municipio</span>'
-               '<span class="chip">Municipio real</span><span class="chip">Risaralda 41,6 %</span></div>',
-               unsafe_allow_html=True)
-    c.markdown('<div class="tarj"><div class="t">Cómo comprobamos que sirven</div>'
-               '<b>Respuestas parecidas</b><br>Reales vs. sintéticas → <b>diferencia 0,03</b>'
-               '<div class="s">0 = idénticas · 1 = opuestas</div><br>'
-               '<b>Enseñan lo mismo</b><br>Entrena con sintéticas → prueba en reales: <b>0,566</b><br>'
-               'Entrena con reales → prueba en reales: <b>0,564</b></div>', unsafe_allow_html=True)
-
-# ---------------------------------------------------------------- 3. Cómo lo hicimos
+    html((HTML / "datos.html").read_text(encoding="utf-8"))
 elif num == 3:
-    st.header("Cómo lo hicimos")
-    svg = (Path(__file__).parent / "flujo.svg").read_text(encoding="utf-8")
-    st.image(svg.replace('class="fl"', ''), width="stretch")
-    st.caption("Las copias del bloque nunca quedan a los dos lados de la separación. Los modelos siempre se comparan "
-               "con un modelo de referencia.")
+    html_completo((HTML / "flujo.html").read_text(encoding="utf-8"), 470)
 
 # ---------------------------------------------------------------- 4. Regresión (H1, H4, H5)
 elif num == 4:
@@ -206,7 +287,7 @@ elif num == 4:
         "H1": dict(
             pregunta="¿La pobreza explica la vulnerabilidad previa?", veredicto="No se cumplió", tono="no",
             meta="Que algún modelo supere a la regresión lineal básica por al menos +0,05 de R², en 8 de 10 repeticiones.",
-            predice="Índice de vulnerabilidad, de 0 a 5", nota_p="",
+            predice="Índice de vulnerabilidad, de 0 a 5",
             variables=["IPM (pobreza)", "Departamento", "Tipo de entidad"],
             vn="No entran las 5 condiciones del índice: son sus piezas.",
             modelos=["Ridge", "Poisson*", "Árbol", "Random Forest"],
@@ -218,7 +299,7 @@ elif num == 4:
             pregunta="¿Conectividad y energía pesan más que la pobreza en los servicios afectados?",
             veredicto="Se cumplió, efecto débil", tono="mid",
             meta="Que quitar la conectividad o la energía haga perder más R² que quitar el IPM.",
-            predice="% de servicios afectados, de 0 a 100", nota_p="",
+            predice="% de servicios afectados, de 0 a 100",
             variables=["69 variables", "Preguntas de la encuesta", "IPM", "Departamento", "Tipo de entidad"],
             vn="No entran los 7 estados de servicio: forman el objetivo.",
             modelos=["Ridge", "Árbol", "Random Forest*"],
@@ -229,7 +310,7 @@ elif num == 4:
         "H5": dict(
             pregunta="¿Transformar las variables mejora la regresión?", veredicto="No se cumplió", tono="no",
             meta="Que transformar las variables suba el R² al menos +0,05, en 8 de 10 repeticiones y también sin el bloque.",
-            predice="Los dos objetivos anteriores", nota_p="",
+            predice="Los dos objetivos anteriores",
             variables=["Las de H1 y H4", "Logaritmo en los conteos", "IPM por rangos", "Respuestas en escala"],
             vn="Cada una en versión original y transformada.",
             modelos=["Ridge", "Árbol", "Random Forest*"],
@@ -242,9 +323,9 @@ elif num == 4:
     d = REG[h]
     cabecera(f"Regresión · {h}", d["pregunta"], d["veredicto"], d["tono"])
     meta(d["meta"])
-    tarjetas(d["predice"], d["nota_p"], d["variables"], d["vn"], d["modelos"])
+    tarjetas(d["predice"], "", d["variables"], d["vn"], d["modelos"])
     cifras(d["cifras"])
-    st.image(str(FIG / d["fig"]))
+    figura(d["fig"], "Gráfica de la hipótesis", maxh=400)
 
 # ---------------------------------------------------------------- 5. Clasificación (H2)
 elif num == 5:
@@ -258,14 +339,14 @@ elif num == 5:
             ("0,571", "Nota del examen, solo con las 82 reales", False)])
     t1, t2, t3 = st.tabs(["Comparación de modelos", "Variación en las 50 rondas", "Qué variables pesan"])
     with t1:
-        st.image(str(FIG / "clf_05_barras_modelos.png"))
-        st.caption("Nota promedio en los 50 simulacros. La línea corta es cuánto varía (± 1 desviación) y la roja, la meta de 0,55.")
+        figura("clf_05_barras_modelos.png", "Barras con la nota promedio de cada modelo", maxh=420)
+        pie("Nota promedio en los 50 simulacros. La línea corta es cuánto varía (± 1 desviación) y la roja, la meta de 0,55.")
     with t2:
-        st.image(str(FIG / "clf_01_comparacion_modelos.png"))
-        st.caption("Cada caja resume las 50 notas de un modelo: la raya del medio es la nota típica y el ancho muestra cuánto varía.")
+        figura("clf_01_comparacion_modelos.png", "Cajas con la nota de cada modelo en los 50 simulacros", maxh=420)
+        pie("Cada caja resume las 50 notas de un modelo: la raya del medio es la nota típica y el ancho muestra cuánto varía.")
     with t3:
-        st.image(str(FIG / "clf_03_importancia.png"))
-        st.caption("Qué preguntas de la encuesta pesan más en la predicción.")
+        figura("clf_03_importancia.png", "Importancia de las variables", maxh=420)
+        pie("Qué preguntas de la encuesta pesan más en la predicción.")
 
 # ---------------------------------------------------------------- 6. Agrupamiento (H3)
 elif num == 6:
@@ -278,88 +359,83 @@ elif num == 6:
     cifras([("0,278", "Qué tan separados quedan los 5 grupos de K-means (0 = mezclados, 1 = muy separados)", True),
             ("0,13", "Separación sin el bloque de Risaralda", False),
             ("0,79 a 0,96", "Qué tanto se repiten los grupos al repetir (1 = siempre iguales)", False)])
-    st.image(str(FIG / "agr_04_pca_grande.png"))
-    st.image(str(FIG / "agr_05_perfil_grande.png"))
+    figura("agr_04_pca_grande.png", "Las entidades en un plano, coloreadas por grupo", maxh=520, extra="margin-bottom:36px")
+    figura("agr_05_perfil_grande.png", "Perfil de cada grupo")
 
 # ---------------------------------------------------------------- 7. Personal técnico (H6)
 elif num == 7:
     cabecera("Personal técnico · H6", "Sin personal TIC, ¿hay más respuestas «no se sabe»?", "Se cumplió", "ok")
     meta("Que las entidades sin personal TIC tengan más respuestas «no se sabe», con diferencia significativa y que se "
          "mantenga sin el bloque.")
-    c1, c2, c3 = st.columns(3)
-    c1.markdown('<div class="tarj"><div class="t">Qué compara</div><div class="v">Entidades con y sin personal TIC suficiente</div></div>',
-                unsafe_allow_html=True)
-    c2.markdown('<div class="tarj"><div class="t">Variables</div><span class="chip">% de «no se ha podido determinar»</span>'
-                '<span class="chip">Personal TIC suficiente</span></div>', unsafe_allow_html=True)
-    c3.markdown('<div class="tarj"><div class="t">Pruebas</div><span class="chip">Kruskal-Wallis</span>'
-                '<span class="chip">Mann-Whitney</span><span class="chip">Cliff delta</span>'
-                '<div class="s">Pruebas estadísticas, no un modelo</div></div>', unsafe_allow_html=True)
-    st.write("")
-    c1, c2 = st.columns(2)
-    c1.markdown('<div class="cif mejor"><div class="n">Sí</div><div class="l">Las entidades sin personal TIC responden '
-                '«no se sabe» más seguido</div></div>', unsafe_allow_html=True)
-    c2.markdown('<div class="cif mejor"><div class="n">Sí</div><div class="l">La diferencia se mantiene sin el bloque de '
-                'Risaralda</div></div>', unsafe_allow_html=True)
-    st.write("")
-    st.image(str(FIG / "h6_01_personal_no_se_sabe.png"))
+    html('<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:0 0 20px;max-width:1000px">'
+         f'<div style="{TARJ}"><div style="{ETQ.format(mb=10)}">Qué compara</div>'
+         '<div style="font-size:17px;line-height:1.4">Entidades con y sin personal TIC suficiente</div></div>'
+         f'<div style="{TARJ}"><div style="{ETQ.format(mb=10)}">Variables</div><div style="display:flex;flex-wrap:wrap;gap:8px">'
+         f'<span style="{CHIP.format(extra="")}">% de «no se ha podido determinar»</span>'
+         f'<span style="{CHIP.format(extra="")}">Personal TIC suficiente</span></div></div>'
+         f'<div style="{TARJ}"><div style="{ETQ.format(mb=10)}">Pruebas</div><div style="display:flex;flex-wrap:wrap;gap:8px">'
+         f'<span style="{CHIP.format(extra="")}">Kruskal-Wallis</span><span style="{CHIP.format(extra="")}">Mann-Whitney</span>'
+         f'<span style="{CHIP.format(extra="")}">Cliff delta</span></div>'
+         f'<div style="{NOTA}">Pruebas estadísticas, no un modelo</div></div></div>')
+    cifras([("Sí", "Las entidades sin personal TIC responden «no se sabe» más seguido", False),
+            ("Sí", "La diferencia se mantiene sin el bloque de Risaralda", False)])
+    figura("h6_01_personal_no_se_sabe.png", "Personal afectado y respuestas no se sabe", maxh=400)
 
 # ---------------------------------------------------------------- 8. Revisiones y costo
 elif num == 8:
-    st.header("Revisiones y costo")
+    titulo("Revisiones y costo", 14)
     t1, t2 = st.tabs(["Valores atípicos", "Costo de los modelos"])
     with t1:
-        st.image(str(FIG / "atip_02_boxplots_grande.png"))
-        st.caption("Los atípicos son entidades muy golpeadas, no errores. No se tocan: recortarlos da el mismo resultado (0,712).")
+        figura("atip_02_boxplots_grande.png", "Valores atípicos")
+        pie("Los atípicos son entidades muy golpeadas, no errores. No se tocan: recortarlos da el mismo resultado (0,712).")
     with t2:
-        st.image(str(FIG / "costo_02_modelos_grande.png"))
-        st.caption("El Random Forest es 8 veces más lento y 170 veces más pesado que la logística, pero acierta 0,057 más. "
-                   "Entrena en medio segundo.")
+        figura("costo_02_modelos_grande.png", "Costo de los modelos")
+        pie("El Random Forest es 8 veces más lento y 170 veces más pesado que la logística, pero acierta 0,057 más. "
+            "Entrena en medio segundo.")
 
 # ---------------------------------------------------------------- 9. Conclusiones y trabajo futuro
 elif num == 9:
-    st.header("Conclusiones y trabajo futuro")
-    a, b = st.columns(2)
-    a.markdown('<div class="tarj"><div class="t">Lo que encontramos</div><ul>'
-               '<li>La fragilidad depende del tipo de entidad y del departamento, no de la pobreza.</li>'
-               '<li>Con las respuestas de la encuesta se puede anticipar qué entidades quedaron en peor estado, '
-               'y así decidir a quién ayudar primero.</li>'
-               '<li>Sin personal técnico, las entidades saben menos cómo quedaron.</li></ul></div>', unsafe_allow_html=True)
-    b.markdown('<div class="tarj"><div class="t">Trabajo futuro</div><ul>'
-               '<li>Repetir H1, H4 y H5 cuando el DANE publique un índice de pobreza municipal actualizado '
-               '(el actual es de 2018).</li>'
-               '<li>Investigar cómo conseguir más datos reales (nuevas rondas de la encuesta con el MinTIC, otras fuentes y '
-               'otros eventos) para probar de nuevo los modelos con datos reales y más generales.</li>'
-               '<li>Confirmar el bloque de Risaralda con el MinTIC.</li></ul></div>', unsafe_allow_html=True)
+    html((HTML / "conclusiones.html").read_text(encoding="utf-8"))
 
 # ---------------------------------------------------------------- 10. Simulador
 else:
-    st.header("Simulador")
+    titulo("Simulador", 14)
     coma = lambda v, n=1: f"{float(v):.{n}f}".replace(".", ",")
     modo = st.radio("Modelo", ["Regresión", "Clasificación", "Agrupamiento"], horizontal=True, label_visibility="collapsed")
-    izq, der = st.columns([1.1, 1])
+    izq, der = st.columns([1.15, 1], gap="large")
+
+    def panel(contenido):
+        with der:
+            html('<div style="background:#fff;border:1px solid #d8d2c2;border-top:3px solid #7a5c12;padding:22px 26px">'
+                 f'{contenido}</div>')
 
     if modo in ("Regresión", "Clasificación"):
         with izq:
-            dep = st.selectbox("Departamento", sorted(base.departamento.unique()))
+            deps = sorted(base.departamento.unique())
+            dep = fichas("Departamento", deps, "s_dep", deps[0])
+            tipos = sorted(base.tipo_entidad_g.unique())
+            tipo = fichas("Tipo de entidad", tipos, "s_tipo", tipos[0])
+            cont = fichas("Riesgo de continuidad", ["No.", "Sí, existe riesgo, pero la operación continúa.",
+                                                    "Sí, afecta actualmente la operación.", "No se ha podido determinar."],
+                          "s_cont")
+            conect = fichas("Conectividad", ["Normal.", "Degradada o inestable.",
+                                             "Disponible únicamente mediante mecanismos alternativos.", "Sin conectividad."],
+                            "s_conect")
+            energia = fichas("Energía estable", ["Sí, normal.", "Sí, pero intermitente.", "No."], "s_energia")
+            sist = fichas("Sistemas de información", ["Operativo.", "Operativo con afectaciones.", "Fuera de servicio.",
+                                                      "No aplica o no se ha podido determinar."], "s_sist")
+            pers = fichas("Personal afectado", ["No.", "Parcialmente.", "Sí."], "s_pers")
+            colcert = fichas("Requiere COLCERT", ["No.", "En evaluación.", "Sí."], "s_colcert")
+            etiqueta("Municipio")
             muns = sorted(base[base.departamento == dep].municipio.unique())
-            mun = st.selectbox("Municipio", muns)
+            if st.session_state.get("s_mun") not in muns:
+                st.session_state["s_mun"] = muns[0]
+            mun = st.select_slider("Municipio", options=muns, key="s_mun", label_visibility="collapsed")
             ipm = float(base[(base.departamento == dep) & (base.municipio == mun)].ipm.mean())
-            st.markdown(f'<div class="etq">Pobreza del municipio (IPM)</div>'
-                        f'<div style="font-size:2rem">{coma(ipm)} % '
-                        f'<span class="pie">promedio de la muestra: {coma(base.ipm.mean())} %</span></div>',
-                        unsafe_allow_html=True)
-            st.progress(min(ipm, 100) / 100)
-            tipo = st.selectbox("Tipo de entidad", sorted(base.tipo_entidad_g.unique()))
-            cont = st.selectbox("Riesgo de continuidad",
-                                ["No.", "Sí, existe riesgo, pero la operación continúa.", "Sí, afecta actualmente la operación.",
-                                 "No se ha podido determinar."])
-            conect = st.selectbox("Conectividad", ["Normal.", "Degradada o inestable.",
-                                                   "Disponible únicamente mediante mecanismos alternativos.", "Sin conectividad."])
-            energia = st.selectbox("Energía estable", ["Sí, normal.", "Sí, pero intermitente.", "No."])
-            sist = st.selectbox("Sistemas de información", ["Operativo.", "Operativo con afectaciones.", "Fuera de servicio.",
-                                                            "No aplica o no se ha podido determinar."])
-            pers = st.selectbox("Personal afectado", ["No.", "Parcialmente.", "Sí."])
-            colcert = st.selectbox("Requiere COLCERT", ["No.", "En evaluación.", "Sí."])
+            etiqueta("Pobreza del municipio (IPM)")
+            html(f'<div style="display:flex;align-items:baseline;gap:10px;margin-top:4px"><span style="font-size:34px;line-height:1.1">'
+                 f'{coma(ipm)} %</span><span style="font-family:Inter,sans-serif;font-size:13px;color:#6b6455">'
+                 f'promedio de la muestra: {coma(base.ipm.mean())} %</span></div><div style="margin-top:6px">{barra(ipm)}</div>')
         dato = {"departamento": dep, "tipo_entidad_g": tipo, "riesgo_continuidad": cont, "estado_conectividad": conect,
                 "energia_estable": energia, "est_sistemas_info": sist, "personal_afectado": pers,
                 "requiere_colcert": colcert, "ipm": ipm}
@@ -371,51 +447,46 @@ else:
                     X.loc[0, k] = v
             return X
 
-        with der:
-            if modo == "Regresión":
-                ind = float(np.clip(cargar_modelo("indice").predict(fila("indice"))[0], 0, 5))
-                serv = float(np.clip(cargar_modelo("servicios").predict(fila("servicios"))[0], 0, 100))
-                st.markdown('<div class="etq">Índice de vulnerabilidad (0 a 5)</div>', unsafe_allow_html=True)
-                st.markdown(f'<div style="font-size:2.8rem;line-height:1.1">{coma(ind, 2)}</div>', unsafe_allow_html=True)
-                st.progress(ind / 5)
-                st.markdown('<div class="etq" style="margin-top:1.4rem">Servicios afectados</div>', unsafe_allow_html=True)
-                st.markdown(f'<div style="font-size:2.8rem;line-height:1.1">{serv:.0f} %</div>', unsafe_allow_html=True)
-                st.progress(serv / 100)
-            else:
-                mod = cargar_modelo("clasificacion")
-                p = pd.Series(mod.predict_proba(fila("clasificacion"))[0], index=mod.classes_).reindex(NIVELES) * 100
-                st.markdown('<div class="etq">Nivel de afectación más probable</div>', unsafe_allow_html=True)
-                st.markdown(f'<div style="font-size:2.4rem;line-height:1.15;margin-bottom:.8rem">{p.idxmax()}</div>',
-                            unsafe_allow_html=True)
-                for nivel, valor in p.items():
-                    st.markdown(f'<div style="display:flex;justify-content:space-between"><span>{nivel}</span>'
-                                f'<span>{coma(valor)} %</span></div>', unsafe_allow_html=True)
-                    st.progress(float(valor) / 100)
+        ROT = 'font-family:Inter,sans-serif;font-size:14px;color:#5d574a'
+        if modo == "Regresión":
+            ind = float(np.clip(cargar_modelo("indice").predict(fila("indice"))[0], 0, 5))
+            serv = float(np.clip(cargar_modelo("servicios").predict(fila("servicios"))[0], 0, 100))
+            panel(f'<div style="{ROT}">Índice de vulnerabilidad (0 a 5)</div>'
+                  f'<div style="font-size:44px;line-height:1.1;margin:4px 0 8px">{coma(ind, 2)}</div>'
+                  f'<div style="margin-bottom:26px">{barra(ind / 5 * 100)}</div>'
+                  f'<div style="{ROT}">Servicios afectados</div>'
+                  f'<div style="font-size:44px;line-height:1.1;margin:4px 0 8px">{serv:.0f} %</div>{barra(serv)}')
+        else:
+            mod = cargar_modelo("clasificacion")
+            p = pd.Series(mod.predict_proba(fila("clasificacion"))[0], index=mod.classes_).reindex(NIVELES) * 100
+            filas = "".join(
+                f'<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;'
+                f'font-family:Inter,sans-serif;font-size:14px;margin-bottom:4px"><span>{n}</span><span>{coma(v)} %</span></div>'
+                f'{barra(v, v == p.max())}</div>' for n, v in p.items())
+            panel(f'<div style="{ROT}">Nivel de afectación más probable</div>'
+                  f'<div style="font-size:38px;line-height:1.15;margin:4px 0 18px">{p.idxmax()}</div>{filas}')
     else:
         K = cargar_centros()
         etiquetas = ["Conectividad", "Energía", "Estado de los sistemas", "Estado de la infraestructura", "Personal afectado"]
         defectos = ["Normal.", "Normal", "Sin determinar", "Sin determinar", "No."]
         nombres_num = ["Servicios afectados", "Sistemas afectados", "Infraestructura afectada"]
         valores = {}
+        nums = []
         with izq:
             for i, c in enumerate(K["cat"]):
-                opciones = K["cats"][i]
-                idx = opciones.index(defectos[i]) if defectos[i] in opciones else 0
-                valores[c] = st.selectbox(etiquetas[i], opciones, index=idx)
-            nums = []
+                valores[c] = fichas(etiquetas[i], K["cats"][i], f"k_{c}", defectos[i])
             for i, c in enumerate(K["NUM"]):
                 lo, hi = K["rangos"][c]
-                nums.append(st.select_slider(nombres_num[i], options=list(range(int(lo), int(min(hi, 10)) + 1)), value=0))
+                nums.append(fichas(nombres_num[i], list(range(int(lo), int(min(hi, 10)) + 1)), f"k_{c}", 0))
         x = [(nums[i] - K["mean"][i]) / K["scale"][i] for i in range(len(nums))]
         for i, c in enumerate(K["cat"]):
             x += [1.0 if valores[c] == o else 0.0 for o in K["cats"][i]]
         d = np.array([np.sqrt(np.sum((np.array(ce) - np.array(x)) ** 2)) for ce in K["centros"]])
         g = int(d.argmin())
-        with der:
-            st.markdown('<div class="etq">Grupo asignado</div>', unsafe_allow_html=True)
-            st.markdown(f'<div style="font-size:2.8rem;line-height:1.1;margin-bottom:.8rem">Grupo {g + 1}</div>',
-                        unsafe_allow_html=True)
-            for i, v in enumerate(d):
-                st.markdown(f'<div style="display:flex;justify-content:space-between"><span>Grupo {i + 1} ({K["tam"][i]})</span>'
-                            f'<span>distancia {coma(v, 2)}</span></div>', unsafe_allow_html=True)
-                st.progress(float(1 - (v - d.min()) / (d.max() or 1)))
+        filas = "".join(
+            f'<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;'
+            f'font-family:Inter,sans-serif;font-size:14px;margin-bottom:4px"><span>Grupo {i + 1} ({K["tam"][i]})</span>'
+            f'<span>distancia {coma(v, 2)}</span></div>{barra(100 * (1 - (v - d.min()) / (d.max() or 1)), i == g)}</div>'
+            for i, v in enumerate(d))
+        panel('<div style="font-family:Inter,sans-serif;font-size:14px;color:#5d574a">Grupo asignado</div>'
+              f'<div style="font-size:44px;line-height:1.1;margin:4px 0 18px">Grupo {g + 1}</div>{filas}')
