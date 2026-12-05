@@ -366,3 +366,12 @@ Se pidió en clase justificar cuatro decisiones. No se cambió ningún modelo fi
 
 Salidas: `reports/atipicos_resumen.csv`, `reports/costo_modelos.csv`, `reports/seleccion_variables_*.csv`, figuras `atip_01` y `costo_01`. En `src/preparacion.py` se agregó `RecortarAtipicos`, usado solo en esta prueba de sensibilidad.
 
+## Paso 13 · Rediseño de la aplicación para la sustentación (5-dic)
+
+La aplicación se rehízo para seguir el orden de la sustentación (10 pantallas) y con el mínimo de texto: palabras clave, tarjetas (qué predice, variables, modelos con el mejor resaltado), la meta escrita antes de entrenar y el veredicto arriba a la derecha. El resultado y el significado de cada cifra se explican de viva voz, no en pantalla.
+
+- **Veredicto de la H3:** pasa de «con reservas» a «se cumplió, poco firme» (silueta 0,278 contra 0,13 sin el bloque de Risaralda). La regla no cambió.
+- **H5:** nueva figura `reg_07_h5_lineas.png` (Random Forest, original contra transformada, 10 repeticiones), generada en `MA_08` desde `reports/regresion_simulacros.csv`. La anterior repetía la forma de la H1.
+- **Simulador:** tres modos (regresión, clasificación y agrupamiento). Muestra el IPM del municipio elegido. Con las demás respuestas fijas, mover el municipio dentro del mismo departamento cambia poco la estimación (Risaralda, de Dosquebradas con 13,7 a Pueblo Rico con 70,5: índice de 1,38 a 1,51); cambiar el departamento o el estado de la entidad la cambia más. Los centros de K-means se guardan en `models/agrupamiento_centros.json`.
+- **Conclusiones y trabajo futuro:** el trabajo futuro queda en tres pasos: repetir H1, H4 y H5 con un IPM municipal actualizado (el actual es de 2018), investigar cómo conseguir más datos reales y confirmar el bloque de Risaralda con el MinTIC.
+- Figuras nuevas para la aplicación: `agr_04_pca_grande`, `agr_05_perfil_grande`, `atip_02_boxplots_grande`, `costo_02_modelos_grande`.

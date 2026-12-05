@@ -85,7 +85,7 @@ Modelos_Analiticos_Grupo5/
 | 9 | Receta del pipeline (imputar y escalar dentro de cada pliegue), versión original y transformada | `MA_06_Division_y_Pipeline` | ✅ |
 | 10a | Clasificación (5 niveles): H2 aceptada, Random Forest F1-macro 0,661 en la prueba | `MA_07_Clasificacion` | ✅ |
 | 10b | Regresión: índice de vulnerabilidad y % de servicios afectados (H1 no aceptada, H4 aceptada con efecto débil, H5 no aceptada) | `MA_08_Regresion` | ✅ |
-| 10c | Agrupamiento: tipos de daño (H3 aceptada con reservas) | `MA_09_Agrupamiento` | ✅ |
+| 10c | Agrupamiento: tipos de daño (H3 aceptada, poco firme) | `MA_09_Agrupamiento` | ✅ |
 | 11 | H6 (aceptada) y revisión final solo con entidades reales | `MA_10_H6_y_Revision_Final` | ✅ |
 | 12 | Revisión de calidad: faltantes (regla del docente y MICE), atípicos, selección de variables y costo de los modelos | `MA_11_Calidad_Seleccion_y_Costo` | ✅ |
 
@@ -136,12 +136,16 @@ Una aplicación pensada para quien no es estadístico: una idea por pantalla, co
 
 | Pantalla | Qué muestra |
 |---|---|
-| Inicio | Qué se hizo y el hallazgo principal |
-| Cómo lo hicimos | Datos, evaluación y modelos en tres pestañas |
-| ¿Cómo quedaron las entidades? | Nivel de afectación por departamento y tipo de entidad, con o sin el bloque de Risaralda |
-| Tipos de daño | Los 5 grupos de `MA_09`, con ejemplos reales |
-| Simulador | Estima el nivel de afectación, el % de servicios afectados y el índice de vulnerabilidad (usa los modelos guardados en `models/`) |
-| ¿Qué descubrimos? | Las seis hipótesis: elegir una y ver sus modelos, su gráfica y qué decir |
+| 1. Inicio | Qué se hizo y el hallazgo principal |
+| 2. Los datos | Reales y sintéticas, el bloque de Risaralda, cómo se armaron las sintéticas y cómo se comprobó que sirven |
+| 3. Cómo lo hicimos | Flujo: separar 80/20, elegir con 50 simulacros, examen una sola vez, revisiones |
+| 4. Regresión · H1, H4, H5 | Meta, variables, modelos (el mejor, resaltado), cifras y gráfica de cada hipótesis |
+| 5. Clasificación · H2 | Lo mismo para el nivel de afectación, con tres gráficas |
+| 6. Agrupamiento · H3 | Los 5 grupos de `MA_09`: plano de las entidades y perfil de cada grupo |
+| 7. Personal técnico · H6 | Pruebas estadísticas (no es un modelo) sobre las respuestas «no se sabe» |
+| 8. Revisiones y costo | Valores atípicos y costo de los modelos (`MA_11`) |
+| 9. Conclusiones y trabajo futuro | Lo que se encontró y lo que sigue |
+| 10. Simulador | Regresión, clasificación y agrupamiento sobre una entidad hipotética; muestra el IPM del municipio elegido (usa `models/`) |
 
 ```bash
 pip install -r requirements.txt
