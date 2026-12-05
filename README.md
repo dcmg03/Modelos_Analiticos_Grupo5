@@ -141,7 +141,7 @@ Una aplicación pensada para quien no es estadístico: una idea por pantalla, co
 | ¿Cómo quedaron las entidades? | Nivel de afectación por departamento y tipo de entidad, con o sin el bloque de Risaralda |
 | Tipos de daño | Los 5 grupos de `MA_09`, con ejemplos reales |
 | Simulador | Estima el nivel de afectación, el % de servicios afectados y el índice de vulnerabilidad (usa los modelos guardados en `models/`) |
-| ¿Qué descubrimos? | Las seis hipótesis y sus gráficas |
+| ¿Qué descubrimos? | Las seis hipótesis: elegir una y ver sus modelos, su gráfica y qué decir |
 
 ```bash
 pip install -r requirements.txt

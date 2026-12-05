@@ -96,6 +96,69 @@ st.sidebar.caption("Datos: encuesta del MinTIC (2026) e IPM del DANE (2018). "
                    "Incluye 600 entidades sintéticas con fines académicos.")
 
 # ---------------------------------------------------------------- 1. Inicio
+# Guía por hipótesis (pantalla 6). Los números salen de MA_07 a MA_11.
+N = None
+HIP = {
+    "H1": dict(pregunta="¿La pobreza explica la vulnerabilidad previa?", veredicto="No se cumplió",
+               cifras=[("Mejor R²", "0,247"), ("Lineal (base)", "0,244"), ("R² perdido al quitar el IPM", "0,001")],
+               medida="R² (50 simulacros)", figura="reg_06_importancia.png",
+               modelos=[("Referencia", "Siempre el promedio", "-0,007", 0.0),
+                        ("Regresión lineal (Ridge)", "Base a vencer; solo IPM, departamento y tipo de entidad", "0,244", 0.244),
+                        ("Regresión de Poisson", "Igual, pero hecha para conteos de 0 a 5", "0,247", 0.247),
+                        ("Árbol de decisión", "Preguntas en cadena, profundidad 2 a 5", "0,212", 0.212),
+                        ("Random Forest", "200 árboles que se promedian", "0,224", 0.224)],
+               regla="Había que superar a la lineal por +0,05 de R² y en 8 de 10 repeticiones. Ninguno lo logró.",
+               decir="Pesa el tipo de entidad (0,16) y el departamento (0,13). El IPM casi no aporta.",
+               ojo="Con las 67 variables el Random Forest sí gana (0,319 contra 0,284), pero esa es otra pregunta."),
+    "H2": dict(pregunta="¿Se puede predecir el nivel de afectación (5 niveles)?", veredicto="Se cumplió",
+               cifras=[("Simulacros", "0,712"), ("Examen final", "0,661"), ("Solo reales", "0,571")],
+               medida="F1-macro (50 simulacros)", figura="clf_03_importancia.png",
+               modelos=[("Referencia", "Siempre la clase más común", "0,111", 0.111),
+                        ("Regresión logística", "Variables transformadas, freno C = 0,1", "0,655", 0.655),
+                        ("Árbol de decisión", "Profundidad 8", "0,612", 0.612),
+                        ("Random Forest", "200 árboles, profundidad 10, 30 % de variables por árbol", "0,712", 0.712)],
+               regla="Meta: F1-macro de 0,55 o más (0,50 sin el bloque de Risaralda). Costo: el Random Forest entrena en 0,55 s y pesa 4,7 MB; la logística, 0,07 s y 27 KB.",
+               decir="Pesa el riesgo de continuidad que declara la entidad, luego sistemas de información y energía.",
+               ojo="Crítico se acierta (0,93); Moderado (0,38) y Bajo (0,30) son los difíciles. Con solo reales la nota baja de 0,66 a 0,57."),
+    "H3": dict(pregunta="¿Las entidades forman grupos según el tipo de daño?", veredicto="Con reservas",
+               cifras=[("Silueta", "0,278"), ("Sin el bloque", "0,13"), ("Estabilidad (ARI)", "0,79 a 0,96")],
+               medida="Silueta", figura="agr_03_grupos_perfil.png",
+               modelos=[("K-means, 5 grupos", "8 variables de estado, estandarizadas", "0,278", 0.278),
+                        ("Ward (jerárquico)", "Comparación; coincide con K-means en 0,75", "0,248", 0.248),
+                        ("K-means sin «personal afectado»", "Prueba de la variable más pesada", "0,255", 0.255)],
+               regla="Se escogió el menor número de grupos (de 3 a 8) cuya silueta quedaba a menos de 0,01 de la mejor.",
+               decir="Cinco tipos: sin evaluar, leve, servicios y energía, sistemas, infraestructura.",
+               ojo="El grupo 1 es falta de información (96 % del bloque de Risaralda) y los otros cuatro se solapan."),
+    "H4": dict(pregunta="¿Conectividad y energía pesan más que la pobreza en los servicios afectados?", veredicto="Se cumplió, efecto débil",
+               cifras=[("R² simulacros", "0,477"), ("R² examen", "0,426"), ("Pérdida sin conectividad", "0,007")],
+               medida="R² (50 simulacros)", figura="reg_06_importancia.png",
+               modelos=[("Referencia", "Siempre el promedio", "-0,020", 0.0),
+                        ("Regresión lineal (Ridge)", "Freno alpha = 100", "0,448", 0.448),
+                        ("Árbol de decisión", "Profundidad 3", "0,281", 0.281),
+                        ("Random Forest", "El usado para medir qué pesa, quitando una variable a la vez", "0,477", 0.477)],
+               regla="Se quita una variable y se mira cuánto R² se pierde. Quitar el IPM pierde 0,001; quitar la conectividad, 0,007.",
+               decir="Lo que más pesa es si el personal quedó afectado y el estado de la conectividad.",
+               ojo="Son diferencias de milésimas: la dirección es firme, la magnitud es pequeña."),
+    "H5": dict(pregunta="¿Transformar las variables mejora la regresión?", veredicto="No se cumplió",
+               cifras=[("Mejor mejora", "+0,005"), ("Umbral", "+0,05"), ("Repeticiones ganadas", "8 de 10")],
+               medida="R² original → transformada", figura="reg_06_importancia.png",
+               modelos=[("Regresión lineal (Ridge)", "Con variables transformadas", "0,448 → 0,444", N),
+                        ("Árbol de decisión", "Con variables transformadas", "0,281 → 0,278", N),
+                        ("Random Forest", "Con variables transformadas (el mejor caso)", "0,477 → 0,482", N)],
+               regla="Se aceptaba si el R² subía 0,05, ganaba en 8 de 10 repeticiones y se mantenía sin el bloque. Las tres a la vez.",
+               decir="Transformar no ayudó: la mejor mejora fue 0,005.",
+               ojo="Los árboles ya aprovechan el orden de las respuestas y la lineal ya tenía columnas de 0 y 1."),
+    "H6": dict(pregunta="¿Sin personal TIC hay más respuestas «no se sabe»?", veredicto="Se cumplió",
+               cifras=[("Sin personal TIC", "73,1 %"), ("Insuficiente o parcial", "15,4 %"), ("Suficiente", "11,5 %")],
+               medida="Resultado", figura="h6_01_personal_no_se_sabe.png",
+               modelos=[("Kruskal-Wallis", "Compara los tres grupos de personal TIC", "p < 0,001", N),
+                        ("Mann-Whitney", "Compara los grupos de a dos", "p < 0,001", N),
+                        ("Delta de Cliff", "Tamaño del efecto", "0,76 con todas; 0,39 sin el bloque", N)],
+               regla="No es un modelo de predicción sino una prueba estadística, repetida en cuatro versiones de los datos.",
+               decir="Las entidades sin personal TIC no saben decir cómo quedaron.",
+               ojo="Van juntos, pero no se midió la causa. Sin el bloque de Risaralda la brecha baja (23 % contra 15 %) y se mantiene."),
+}
+
 if pagina.startswith("1"):
     st.title("¿Qué se dañó, y a quién ayudar primero?")
     st.write("El 10 de agosto de 2026 un terremoto de magnitud 7,4 afectó a entidades públicas de cinco departamentos. "
@@ -271,12 +334,28 @@ else:
         ("H5", "Transformar las variables mejora la regresión", "No se cumplió", "La mejor mejora fue +0,005"),
         ("H6", "Sin personal TIC, más respuestas 'no se sabe'", "Se cumplió", "Se mantiene sin el bloque de Risaralda")],
         columns=["", "Hipótesis", "¿Se cumplió?", "En una frase"])
-    st.dataframe(tabla, hide_index=True, width="stretch")
-    ver = st.selectbox("Ver una gráfica", ["Qué pesa más en la clasificación", "Qué pesa más en la regresión",
-                                          "Los cinco tipos de daño", "Personal TIC y 'no se sabe'"])
-    fig = {"Qué pesa más en la clasificación": "clf_03_importancia.png", "Qué pesa más en la regresión": "reg_06_importancia.png",
-           "Los cinco tipos de daño": "agr_03_grupos_perfil.png", "Personal TIC y 'no se sabe'": "h6_01_personal_no_se_sabe.png"}[ver]
-    st.image(str(RAIZ / "reports" / "figures" / fig))
+    st.dataframe(tabla.drop(columns=["En una frase"]), hide_index=True, width="stretch")
+    st.subheader("Explorar una hipótesis")
+    h = st.radio("Hipótesis", list(HIP), horizontal=True, label_visibility="collapsed")
+    d = HIP[h]
+    st.markdown(f"**{h} · {d['pregunta']}**  \n:gray[Veredicto:] **{d['veredicto']}**")
+    cols = st.columns(len(d["cifras"]))
+    for col, (nombre, valor) in zip(cols, d["cifras"]):
+        col.metric(nombre, valor)
+    t1, t2, t3 = st.tabs(["Modelos usados", "Gráfica", "Qué decir y ojo con esto"])
+    with t1:
+        filas = pd.DataFrame(d["modelos"], columns=["Modelo", "Cómo se usó", d["medida"], "_barra"])
+        if filas["_barra"].notna().any():
+            st.dataframe(filas.drop(columns=[d["medida"]]).rename(columns={"_barra": d["medida"]}), hide_index=True, width="stretch",
+                         column_config={d["medida"]: st.column_config.ProgressColumn(d["medida"], min_value=0.0, max_value=1.0, format="%.3f")})
+        else:
+            st.dataframe(filas.drop(columns=["_barra"]), hide_index=True, width="stretch")
+        st.caption(d["regla"])
+    with t2:
+        st.image(str(RAIZ / "reports" / "figures" / d["figura"]))
+    with t3:
+        st.markdown(f"**Decir:** {d['decir']}")
+        st.markdown(f"**Ojo:** {d['ojo']}")
     with st.expander("Para tener en cuenta"):
         st.write("- 319 de las 1.002 entidades son un bloque de respuestas casi idénticas de Risaralda; por eso se reporta todo también 'sin bloque'.\n"
                  "- 600 entidades son sintéticas (con fines académicos). Con solo entidades reales los resultados se mantienen, "
